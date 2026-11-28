@@ -58,3 +58,8 @@ Opus5.5实际收到截图、BattleView/BattleInventory/StatusPanel代码并返�
 新增测试首次使用旧bag枚举遭最新数据库约束拒绝，已修正为现行pile后重跑；另一次测试脚本与自动回合推进竞争导致“不是你的回合”，已容忍此竞态并重读真实状态后重跑。均未修改后端。实际伤害触发有效格挡扣点未新增浏览器链测试；归零显示逻辑有组件回归，服务端规则保持。
 
 39项Node、15项Python、engineering_check（177 sources/91 routes/0 errors）和正式构建通过。本机检查助手拒识worktree，记为未执行，不能计通过。实际手机真机/长期帧率未覆盖。截图见本地.local/campaign-hud-20261128/real-buffs-loot-{1280,844}.png及real-ammo-inventory-844.png，示意图见[buff物资候选](../../design/campaign-hud-20261128/buff-loot-ammo-proposal.png)。
+
+
+## 交付完成
+
+阶段1/2/3独立审查及对应主代理实测完成。源提交3bc7306已同步main/工作分支，CI全部成功后已执行前端静态发布；公网资源哈希/桌面横屏登录/健康检查通过，后端PID不变，数据库V38未改。完整证据、备份及回退见[实际发布记录](../../engineering/发布记录_20261129_前端UI.md)。公开测试范围只读入口与登录页，游戏流程在隔离库验证。
