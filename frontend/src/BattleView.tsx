@@ -2,11 +2,11 @@ import type {LootContainer} from './types';
 import {SceneCanvas,scenePoint as xy,type DrawScene} from './SceneCanvas';
 import {edgeKey} from './sceneGeometry';
 import {battleCells,drawBattleGround,drawBattleHighlights,drawBattleOverlay,drawSharedWithdrawal,matches} from './battleScene';
-import {StatusPanel} from './StatusPanel';
+import {QyChoice} from './components/QyControls';
 import './combatLog.css';
 import {MapTools} from './MapTools';
 import {memo,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import {SkipForward,LogOut,LocateFixed,Plus,Minus,Maximize,X,ShieldOff} from 'lucide-react';
+import {SkipForward,LogOut,LocateFixed,Plus,Minus,Maximize,X,ShieldOff,PackageOpen} from 'lucide-react';
 import {BattleInventory} from './BattleInventory';
 import {combatNumbers} from './features/battle/vfx/combatNumbers';
 import {Hotbar} from './Hotbar';
@@ -168,10 +168,9 @@ export const BattleView=memo(function BattleView({loot,onLoot,battle,me,items,re
  useLayoutEffect(()=>()=>sharedMap?.setControls(null),[sharedMap]);
  useLayoutEffect(()=>{sharedMap?.setControls({drawHighlights:highlights,drawOverlay:overlay,onSelect,onHover,canSelect,selectionMode:mode});},[sharedMap,highlights,overlay,onSelect,onHover,canSelect,mode]);
  return <section className={`battle-surface${sharedMap?' battle-surface-shared':''}${entering?' battle-entering':''}`} aria-label="局部战场">
- <div className="battle-resources" role="group" aria-label="战场物资">
- <button className="loot-battle-open" disabled={!connected||busy||own?.character.life!=='alive'} onClick={()=>{setMode('inspect');setTargetItemCode(null);setInventoryOpen(false);onLoot();}}>尸体与遗留物 · {loot.length}</button>
- <div className="battle-ammo"><StatusPanel revision={revision} ammoOnly/></div>
- </div>
+ {loot.length>0&&<div className="battle-resources" role="group" aria-label="战场物资">
+ <QyChoice className="loot-battle-open" disabled={!connected||busy||own?.character.life!=='alive'} onClick={()=>{setMode('inspect');setTargetItemCode(null);setInventoryOpen(false);onLoot();}}><PackageOpen size={18} aria-hidden="true"/>尸体与遗留物 <b>{loot.length}</b></QyChoice>
+ </div>}
  {inspected&&<section className="participant-info"><button onClick={()=>setInspected(null)}>关闭</button>{battle.actors.filter(a=>a.accountId===inspected).map(a=><div key={a.accountId}><h3>{a.username}</h3><p>生命 {a.character.hp}/{a.character.maxHp} · {a.character.life==='down'?'倒地':'存活'}</p><p>{a.accountId===me?`力量 ${a.character.strength} · 敏捷 ${a.character.agility} · 体魄 ${a.character.constitution} · 智识 ${a.character.intellect} · 感知 ${a.character.perception} · 意志 ${a.character.willpower}`:'属性与装备数值：未知'}</p>{battle.statuses?.[a.accountId]?.map(s=><p key={s.code}>{s.name} · 剩余{s.remaining}次 · {s.description}</p>)}</div>)}</section>}
  {mode==='inspect'&&selected&&battle.intents.some(i=>i.cells.some(c=>c.q===selected.q&&c.r===selected.r))&&<section className="intent-info"><strong>覆盖此格的预设</strong>{battle.intents.filter(i=>i.cells.some(c=>c.q===selected.q&&c.r===selected.r)).map(i=><button key={i.attackerId} onClick={()=>setHighlightIntent(i.attackerId)}>{battle.actors.find(a=>a.accountId===i.attackerId)?.username} · {i.kind==='aim'?'瞄准：就绪后主动发射':'近战：离开触发或下次行动结算'}</button>)}</section>}
  <div className="battle-grain" aria-hidden="true"/>
@@ -182,7 +181,7 @@ export const BattleView=memo(function BattleView({loot,onLoot,battle,me,items,re
    className="battle-board" entryPulse={{id:battle.id,cell:own??{q:0,r:0}}} label="六边形战场" onSelect={onSelect}
    onHover={onHover} canSelect={canSelect} numbers={numbers} meteors={meteors} selectionMode={mode} drawGround={ground} drawHighlights={highlights} drawOverlay={overlay}/>}
  <MapTools className="battle-tools" onMessage={onMessage}><button title="放大战场" aria-label="放大战场" onClick={()=>changeZoom(1.2)}><Plus size={18}/></button><button title="缩小战场" aria-label="缩小战场" onClick={()=>changeZoom(1/1.2)}><Minus size={18}/></button><button title="查看全场" aria-label="查看全场" onClick={fit}><Maximize size={18}/></button><button title="定位自己" aria-label="定位自己" onClick={()=>own&&locate(own)}><LocateFixed size={18}/></button></MapTools>
- <Hotbar signature={JSON.stringify([battle,items,revision])} connected={connected} busy={busy||mode==='item'} mode={mode} points={myTurn?battle.turnPoints:null} reaction={own?.reactionPoints??0} armor={own?.loadout.armor??0} onMessage={onMessage} onEdit={()=>{if(targetItemCode){cancelItemTarget();return;}setMode('inspect');setMovePreview(null);setSelected(null);}} onAction={action=>{
+ <Hotbar character={own?{name:own.username,hp:own.character.hp,maxHp:own.character.maxHp}:undefined} signature={JSON.stringify([battle,items,revision])} connected={connected} busy={busy||mode==='item'} mode={mode} points={myTurn?battle.turnPoints:null} armor={own?.loadout.armor??0} onMessage={onMessage} onEdit={()=>{if(targetItemCode){cancelItemTarget();return;}setMode('inspect');setMovePreview(null);setSelected(null);}} onAction={action=>{
    setMovePreview(null);setSelected(null);
    const shared=battle.actionOptions?.find(o=>o.definition.id===action.id);
    if(shared){if(shared.disabledReason){onMessage(shared.disabledReason);return;}if(['heal_self','cure_self','fireball-chant'].includes(shared.definition.effect)){void command('action',{actionId:action.id,targetId:me});setMode('inspect');}else setMode(m=>m===action.id?'inspect':action.id);return;}
@@ -196,6 +195,6 @@ export const BattleView=memo(function BattleView({loot,onLoot,battle,me,items,re
  {mode==='rescue'&&<p>选择相邻倒地旅人</p>}
  {choosingWithdrawal&&ownEdges.length>0&&<div className="withdraw-options">{ownEdges.map(d=>{const e=battle.edges.find(edge=>edge.direction===d);if(!e)return null;return <div className="withdraw-row" key={d}><span><b>{e.name} → {e.destination}</b><small>{!e.walkable?'此方向不可通行':e.battleId?'注意：将进入另一场战斗':e.cell?'通过对应门离场':'返回相邻大世界格'}</small></span><button disabled={!enabled||!e.walkable} onClick={()=>void command('withdraw',{direction:d,force:false})}><LogOut size={13}/>准备撤离</button><button disabled={!enabled||!e.walkable||!battle.turnStartEdge||battle.turnPoints!==6} onClick={()=>void command('withdraw',{direction:d,force:true})}>强制撤离 · 6 点</button></div>;})}</div>}
  <div className="battle-feedback" role="status" aria-live="polite">{noticeText}</div><div className="battle-quiet">{ownEdges.length?'普通撤离会立即结束本回合；强制撤离需回合开始已在外圈。':'红格：进入不触发，离开或攻击到期时结算'}</div></div>
- {inventoryOpen&&own&&<BattleInventory initialTab={inventoryTab} initialItem={lastItemCode} own={own} actors={battle.actors} items={items} enabled={!!enabled} points={battle.turnPoints} busy={busy} onClose={()=>setInventoryOpen(false)} onCommand={command} onUse={item=>{returnToInventory.current=true;useItem(item);}}/>}
+ {inventoryOpen&&own&&<BattleInventory revision={revision} initialTab={inventoryTab} initialItem={lastItemCode} own={own} actors={battle.actors} items={items} enabled={!!enabled} points={battle.turnPoints} busy={busy} onClose={()=>setInventoryOpen(false)} onCommand={command} onUse={item=>{returnToInventory.current=true;useItem(item);}}/>}
  </section>;
 });

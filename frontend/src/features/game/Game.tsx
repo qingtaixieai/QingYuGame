@@ -1,3 +1,4 @@
+import {QyButton} from '../../components/QyButton';
 import {LootPanel} from "../../LootPanel";
 import {SocialPanel} from "../social/SocialPanel";
 import {ContainerPage} from "../../ContainerPage";
@@ -269,31 +270,31 @@ export function Game({me,onLogout,onAccessLost}:GameProps){
   const canBoard=!!ferryDock&&!!own&&key(own)===key(ferryDock);
   const ferryEnabled=connected&&!battle.active&&!own?.moving&&!ferryBusy;
   const enterPlace=atPlace&&alive&&!aboard&&!battle.active
-    ? <button className={showFerry?'place-secondary':'primary'} disabled={!canUsePlace} onClick={()=>void api('/scene/enter',{version:routeVersion}).catch(e=>setMessage(e.message))}>{place?.place?.type==='town'?'进入城镇':'进入当前地块'}</button>
+    ? <QyButton variant={showFerry?'secondary':'primary'} disabled={!canUsePlace} onClick={()=>void api('/scene/enter',{version:routeVersion}).catch(e=>setMessage(e.message))}>{place?.place?.type==='town'?'进入城镇':'进入当前地块'}</QyButton>
     : undefined;
   const nearBattle=!!own&&!!place&&Math.max(Math.abs(own.q-place.q),Math.abs(own.r-place.r),Math.abs(own.q+own.r-place.q-place.r))===1;
   const primaryAction=showFerry&&ferry
     ? aboard
-      ? <button className="primary" disabled={!ferryEnabled||!ferryDock} onClick={()=>void ferryCommand('disembark')}>{ferryDock?'在这里下船':'航行中 · 等待靠岸'}</button>
+      ? <QyButton disabled={!ferryEnabled||!ferryDock} onClick={()=>void ferryCommand('disembark')}>{ferryDock?'在这里下船':'航行中 · 等待靠岸'}</QyButton>
       : ferry.built
-        ? <button className="primary" disabled={!ferryEnabled||!canBoard} onClick={()=>void ferryCommand('board')}>{canBoard?'登船':'等待渡船靠岸'}</button>
+        ? <QyButton disabled={!ferryEnabled||!canBoard} onClick={()=>void ferryCommand('board')}>{canBoard?'登船':'等待渡船靠岸'}</QyButton>
         : atPort
-          ? <button className="primary" aria-expanded={ferryDetails&&worldDetailsExpanded} onClick={()=>{setFerryDetails(!ferryDetails||!worldDetailsExpanded);setWorldDetailsExpanded(true);}}>{ferryDetails&&worldDetailsExpanded?'收起造船详情':'查看造船详情'}</button>
+          ? <QyButton aria-expanded={ferryDetails&&worldDetailsExpanded} onClick={()=>{setFerryDetails(!ferryDetails||!worldDetailsExpanded);setWorldDetailsExpanded(true);}}>{ferryDetails&&worldDetailsExpanded?'收起造船详情':'查看造船详情'}</QyButton>
           : enterPlace
     : openBattle&&!isSoul&&!battle.active&&!aboard
-      ? <button className="primary" disabled={!connected||!nearBattle||!!own?.moving} onClick={()=>void joinBattle(openBattle.id)}><Swords size={16}/>加入战斗</button>
+      ? <QyButton disabled={!connected||!nearBattle||!!own?.moving} onClick={()=>void joinBattle(openBattle.id)}><Swords size={16}/>加入战斗</QyButton>
       : atPlace
         ? enterPlace
         : activePreview?.route?.path.length
-          ? <button className="primary" disabled={travelPending} onClick={()=>void travel()}><Footprints size={16}/>{travelPending?'正在出发…':'前往这里'}</button>
+          ? <QyButton disabled={travelPending} onClick={()=>void travel()}><Footprints size={16}/>{travelPending?'正在出发…':'前往这里'}</QyButton>
           : undefined;
   const secondaryAction=own?.moving&&!battle.active
-    ? <button className="place-secondary" onClick={()=>void api('/stop',{}).catch(e=>setMessage(e.message))}><Square size={12}/>停止移动</button>
+    ? <QyButton variant="secondary" onClick={()=>void api('/stop',{}).catch(e=>setMessage(e.message))}><Square size={12}/>停止移动</QyButton>
     : showFerry&&ferry
       ? <>{!aboard&&enterPlace!==primaryAction&&enterPlace}<button className="place-secondary" title="定位小船" aria-label="定位小船" onClick={()=>controls.current?.locate(ferry.built?ferry:ferry.mainlandPort)}><Anchor size={16}/></button></>
       : undefined;
   const componentAction=atPlace&&worldComponent
-    ?worldComponent.kind==='loot'?<button className="primary" disabled={!canUsePlace||!alive} onClick={()=>setContainerOpen(worldComponent.id)}>查看遗留物</button>
+    ?worldComponent.kind==='loot'?<QyButton disabled={!canUsePlace||!alive} onClick={()=>setContainerOpen(worldComponent.id)}>查看遗留物</QyButton>
       :worldComponent.kind==='place'||worldComponent.kind==='resource'?enterPlace:primaryAction
     :primaryAction;
   const routeStatus=followingRoute?'正在前往此地'
@@ -337,12 +338,12 @@ export function Game({me,onLogout,onAccessLost}:GameProps){
       {battleProps&&view==='battle'&&!battleProps.battle.sceneId&&<BattleView key={battleProps.battle.id} {...battleProps}/>}
       {battle.active&&view==='world'&&<div className="battle-world-note" role="status">角色正在战斗中 · 大世界仅供查看</div>}
       {loading&&<div className="map-loading"><LoaderCircle className="spin"/>正在展开大陆地图…</div>}
-      {!world&&!loading&&<div className="map-loading"><p>{message||'地图暂时无法载入'}</p><button className="primary" onClick={()=>{setLoading(true);reload().catch(e=>setMessage(e.message)).finally(()=>setLoading(false));}}>重新加载</button></div>}
+      {!world&&!loading&&<div className="map-loading"><p>{message||'地图暂时无法载入'}</p><QyButton onClick={()=>{setLoading(true);reload().catch(e=>setMessage(e.message)).finally(()=>setLoading(false));}}>重新加载</QyButton></div>}
       {(!scenePosition||battle.active&&view==='world')&&<MapChrome title={world?.name??'青屿大陆'} subtitle="全境地图 · 自由探索" zoom={zoom}
         onZoom={factor=>controls.current?.zoom(factor)} onFit={()=>controls.current?.fit()} onLocate={()=>controls.current?.locate(own||me)} onMessage={setMessage}/>}
       {character&&<LifePanel character={character} clock={clock} busy={lifeBusy} onAction={a=>void lifeAction(a)} onLocate={()=>{if(character.deathQ!=null&&character.deathR!=null){const t=world?.tiles.find(t=>t.q===character.deathQ&&t.r===character.deathR);if(t){choose(t);controls.current?.locate(t);}}}}/>}
       {shopOpen&&character&&!battle.active&&<ShopPanel character={character} onClose={()=>setShopOpen(false)}/>}
-      <StatusPanel revision={hotbarRevision} compact/>
+      <StatusPanel revision={hotbarRevision} compact inBattle={battle.active} battleStatuses={battle.active?battle.statuses?.[me.id]:undefined} guard={battle.active?battle.actors.find(actor=>actor.accountId===me.id):undefined} layoutKey={view+':'+hotbarRevision}/>
       {lootOpen&&world&&<LootPanel version={world.version} battle={battle} me={me.id} clock={clock} revision={hotbarRevision} onOpenContainer={id=>{setLootOpen(false);setContainerOpen(id);}} onClose={()=>setLootOpen(false)}/>}
       {containerOpen&&world&&character&&<ContainerPage chestRestocks={chestRestocks} key={containerOpen} version={world.version} battle={battle} me={me.id} clock={clock} connected={connected&&!aboard&&!own?.moving&&!sceneMoving&&character.life==='alive'} position={character} scenePosition={scenePosition} containerId={containerOpen} onClose={()=>setContainerOpen(null)} onChanged={async()=>{await refreshBattle();setItems(await api<Item[]>('/inventory'));}}/>}
       {dropOpen&&world&&character&&<DropPanel items={items} version={world.version} connected={connected&&!aboard&&!own?.moving&&character.life==='alive'} onClose={()=>setDropOpen(false)} onChanged={async()=>{await refreshBattle();setItems(await api<Item[]>('/inventory'));}}/>}

@@ -1,0 +1,125 @@
+/* Tokens are inert until an explicitly named control or utility adopts them. */
+:root {
+  --qy-surface: #faf6e8;
+  --qy-surface-inset: #f2f1df;
+  --qy-primary: #345c49;
+  --qy-text: #304d42;
+  --qy-muted: #617765;
+  --qy-border: #b5c2a0;
+  --qy-selected: #e4edcb;
+  --qy-danger: #994538;
+  --qy-focus: #527947;
+  --qy-space-1: 4px;
+  --qy-space-2: 8px;
+  --qy-space-3: 12px;
+  --qy-space-4: 16px;
+  --qy-space-5: 20px;
+  --qy-space-6: 24px;
+  --qy-font-body: 14px;
+  --qy-font-small: 12px;
+  --qy-font-heading: 18px;
+}
+
+.qy-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--qy-text);
+  background: var(--qy-surface);
+  border: 1px solid var(--qy-border);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 #304d4214;
+  font-size: var(--qy-font-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.qy-panel__header, .qy-panel__footer { padding: var(--qy-space-3) var(--qy-space-4); }
+.qy-panel__header { border-bottom: 1px solid var(--qy-border); font-weight: 700; }
+.qy-panel__footer { border-top: 1px solid var(--qy-border); }
+.qy-panel__body { min-width: 0; min-height: 0; padding: var(--qy-space-4); }
+/* Opt in on the content region; the panel itself never clips menus or focus. */
+.qy-scroll { min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
+.qy-choice-group { display: flex; flex-wrap: wrap; gap: var(--qy-space-1); }
+
+button.qy-choice {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--qy-space-1);
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: var(--qy-space-2) var(--qy-space-3);
+  border: 1px solid var(--qy-border);
+  border-radius: 4px;
+  background: var(--qy-surface-inset);
+  color: var(--qy-text);
+  font: inherit;
+  font-size: var(--qy-font-body);
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 100ms ease, border-color 100ms ease;
+}
+button.qy-choice[aria-pressed="true"], button.qy-choice[aria-selected="true"] {
+  background: var(--qy-primary);
+  border-color: var(--qy-primary);
+  color: var(--qy-surface);
+  box-shadow: inset 0 -3px 0 #ffffff45;
+  font-weight: 700;
+}
+button.qy-choice:hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):not([aria-selected="true"]) { background: var(--qy-selected); border-color: var(--qy-focus); }
+button.qy-choice:active:not(:disabled):not([aria-disabled="true"]) { box-shadow: inset 0 2px 0 #304d4240; }
+button.qy-choice:focus-visible, .qy-field:focus-visible, .qy-slot:focus-visible, .qy-list__item:focus-visible {
+  outline: 2px solid var(--qy-focus);
+  outline-offset: 2px;
+}
+button.qy-choice:disabled, button.qy-choice[aria-disabled="true"] {
+  opacity: 1;
+  background: #e7e6df;
+  border-color: #a9aea6;
+  color: #646c64;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* No inferred :invalid state: only a caller's explicit validation marks errors. */
+input.qy-field, textarea.qy-field, select.qy-field {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: var(--qy-space-2) var(--qy-space-3);
+  border: 1px solid var(--qy-border);
+  border-radius: 4px;
+  background: #fffdf5;
+  color: var(--qy-text);
+  font: inherit;
+  font-size: var(--qy-font-body);
+  line-height: 1.5;
+  box-shadow: none;
+}
+textarea.qy-field { resize: vertical; }
+.qy-field::placeholder { color: var(--qy-muted); opacity: 1; }
+.qy-field:focus { border-color: var(--qy-focus); background: #fffef8; }
+.qy-field[aria-invalid="true"], .qy-field[aria-invalid="grammar"], .qy-field[aria-invalid="spelling"] {
+  border-color: var(--qy-danger);
+  border-style: dashed;
+  background: #fff5ef;
+}
+.qy-field:disabled { background: #e7e6df; color: #646c64; cursor: not-allowed; opacity: 1; }
+.qy-field[readonly] { background: var(--qy-surface-inset); }
+
+.qy-list { display: flex; flex-direction: column; gap: var(--qy-space-1); margin: 0; padding: 0; list-style: none; }
+.qy-list__item { box-sizing: border-box; min-width: 0; padding: var(--qy-space-2); border: 1px solid transparent; border-bottom-color: var(--qy-border); color: var(--qy-text); overflow-wrap: anywhere; }
+.qy-list__item[aria-selected="true"], .qy-list__item[data-qy-selected="true"] { background: var(--qy-selected); border-color: var(--qy-focus); box-shadow: inset 3px 0 0 var(--qy-focus); border-radius: 4px; }
+.qy-hint { margin: var(--qy-space-1) 0; color: var(--qy-muted); font-size: var(--qy-font-small); line-height: 1.5; overflow-wrap: anywhere; }
+.qy-hint--danger { color: var(--qy-danger); }
+.qy-hint--success { color: var(--qy-primary); }
+.qy-slot { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: var(--qy-space-1); border: 1px solid var(--qy-border); border-radius: 4px; color: var(--qy-text); background: var(--qy-surface); }
+.qy-slot[aria-selected="true"], .qy-slot[data-qy-selected="true"] { border-color: var(--qy-focus); outline: 2px solid var(--qy-focus); outline-offset: -3px; background: var(--qy-selected); }
+.qy-slot[aria-disabled="true"], .qy-slot:disabled { color: #646c64; background: #e7e6df; border-style: dashed; }
+@media (prefers-reduced-motion: reduce) { button.qy-choice { transition: none; } }

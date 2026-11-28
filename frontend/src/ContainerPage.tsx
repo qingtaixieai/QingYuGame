@@ -1,3 +1,5 @@
+import {QyInput} from './components/QyControls';
+import {QyButton} from './components/QyButton';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Skull,Package,X} from 'lucide-react';
@@ -66,7 +68,7 @@ export function ContainerPage({version,battle,me,clock,connected,position,sceneP
   return()=>{contentReq.current++;};
  },[container,sameCell,expired,connected,query,hasAccess,retry]);
  async function act(action:string,code?:string,amount?:number){if(pending.current||!container||(action!=='dropCorpse'&&!canTake))return;pending.current=true;setBusy(true);setError('');setNotice('');try{await api('/loot/action',{action,containerId:container.id,code,quantity:amount,version,battleId});setNotice(action==='carry'?'尸体已装入背包，消失计时暂停':action==='dropCorpse'?'尸体已放回地上，按剩余时间继续计时':'物品已放入背包');await onChanged();const d=await api<{ground:LootContainer[];carried:LootContainer[]}>('/loot'+query);const updated=[...d.ground,...d.carried].find(x=>x.id===container.id);if(!updated){onClose();return;}setContainer(updated);setQuantity(1);}catch(e){setError((e as Error).message);}finally{pending.current=false;setBusy(false);}}
- return createPortal(<div className="container-overlay" onClick={e=>e.stopPropagation()}><section ref={panel} tabIndex={-1} className="container-page" role="dialog" aria-modal="true" aria-label="遗留物">
+ return createPortal(<div className="container-overlay" onClick={e=>e.stopPropagation()}><section ref={panel} tabIndex={-1} className="container-page qy-panel" role="dialog" aria-modal="true" aria-label="遗留物">
   <header className="container-head">
     <span className={'container-glyph kind-'+(container?.kind||'corpse')}>{container?.kind==='corpse'?<Skull size={30}/>:<Package size={30}/>}</span>
     <div className="container-title">
@@ -83,22 +85,22 @@ export function ContainerPage({version,battle,me,clock,connected,position,sceneP
        :!sameCell?<p className="container-note warn">必须站在此来源所在格，才能打开和拿取。</p>
        :expired?<p className="container-note warn">已到期消失。</p>
        :!connected?<p className="container-note warn">连接或移动状态已变化，请重新打开查看。</p>
-       :readError?<div className="container-note warn" role="alert">{readError}<button className="pixel-btn container-retry" onClick={()=>{setReadError('');if(isChest&&!hasAccess)setOpenRetry(v=>v+1);else setRetry(v=>v+1);}}>重新查看</button></div>
+       :readError?<div className="container-note warn" role="alert">{readError}<QyButton variant="secondary" className="container-retry" onClick={()=>{setReadError('');if(isChest&&!hasAccess)setOpenRetry(v=>v+1);else setRetry(v=>v+1);}}>重新查看</QyButton></div>
        :loading||!hasAccess?<p className="container-note">{isChest&&!hasAccess?'正在打开货箱…':'正在查看物品…'}</p>
        :<>
         {container.kind==='corpse'&&<div className="container-attrs">{attributes.map(([key,name])=><div key={key}><span>{name}</span><strong>{container[key]}</strong></div>)}</div>}
         <h3 className="container-subtitle">物品 {contents.length>0&&<em>{contents.length} 种</em>}</h3>
         <div className="container-grid">{contents.map(i=><button key={i.code} className={'container-slot '+(selectedItem?.code===i.code?'selected':'')} title={i.description} aria-label={`查看${i.name}`} onClick={()=>{setItemCode(i.code);setQuantity(1);}}><ItemIcon code={i.code}/><span>{i.name}</span><b>{i.quantity}</b></button>)}{!contents.length&&<p className="container-empty">{isChest&&restockAt?(restockAt>clock?`等待补货 · ${Math.ceil((restockAt-clock)/1000)} 秒后到点`:'补货已到点，关闭货箱后补货'):'已搜空'}{container.kind==='corpse'&&!container.carrierId?'，仍可拿走整具尸体。':''}</p>}</div>
-        {selectedItem&&<div className="container-item-detail"><strong>{selectedItem.name}</strong><p>{selectedItem.description}</p><label>拿取数量 <input aria-label="拿取数量" type="number" min="1" max={selectedItem.quantity} value={quantity} onChange={e=>setQuantity(Number(e.target.value))}/></label></div>}
+        {selectedItem&&<div className="container-item-detail"><strong>{selectedItem.name}</strong><p>{selectedItem.description}</p><label>拿取数量 <QyInput aria-label="拿取数量" type="number" min="1" max={selectedItem.quantity} value={quantity} onChange={e=>setQuantity(Number(e.target.value))}/></label></div>}
        </>}
     </div>
   </div>
   <footer className="container-foot">
     <span className="container-feedback" aria-live="polite">{error||readError||notice||(!available&&battle.active?'等待自己的回合并保留至少2行动点':'')}</span>
     {container&&<div className="container-actions">
-      <button className="pixel-btn" disabled={!canTake||!selectedItem||!Number.isInteger(quantity)||quantity<1||quantity>(selectedItem?.quantity||0)} onClick={()=>void act('take',selectedItem?.code,quantity)}>拿取所选{cost}</button>
-      <button className="pixel-btn" disabled={!canTake||!contents.length} onClick={()=>void act('takeAll')}>全部拿取{cost}</button>
-      {container.kind==='corpse'&&(container.carrierId?<button className="pixel-btn pixel-btn--danger" disabled={!connected||busy||battle.active} onClick={()=>void act('dropCorpse')}>丢下尸体</button>:<button className="pixel-btn pixel-btn--primary" disabled={!canTake||contents.length>0} title="请先取空尸体内部物品" onClick={()=>void act('carry')}>拿走空尸体{cost}</button>)}
+      <QyButton variant="secondary" disabled={!canTake||!selectedItem||!Number.isInteger(quantity)||quantity<1||quantity>(selectedItem?.quantity||0)} onClick={()=>void act('take',selectedItem?.code,quantity)}>拿取所选{cost}</QyButton>
+      <QyButton variant="secondary" disabled={!canTake||!contents.length} onClick={()=>void act('takeAll')}>全部拿取{cost}</QyButton>
+      {container.kind==='corpse'&&(container.carrierId?<QyButton variant="danger" disabled={!connected||busy||battle.active} onClick={()=>void act('dropCorpse')}>丢下尸体</QyButton>:<QyButton variant="primary" disabled={!canTake||contents.length>0} title="请先取空尸体内部物品" onClick={()=>void act('carry')}>拿走空尸体{cost}</QyButton>)}
     </div>}
   </footer>
  </section></div>,document.body);

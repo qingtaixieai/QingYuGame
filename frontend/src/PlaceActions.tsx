@@ -1,3 +1,5 @@
+import {QyChoice} from './components/QyControls';
+import {QyButton} from './components/QyButton';
 import {Children,useId,useState,type ReactNode} from 'react';
 import {ChevronDown,ChevronUp,X} from 'lucide-react';
 import './placeActions.css';
@@ -47,19 +49,19 @@ export function PlaceComponents({items,selected,onSelect}:{
 }){
   if(items.length<2)return null;
   return <div className="place-components" role="group" aria-label="格内组件">
-    {items.map(item=><button key={item.id} type="button" className="place-secondary"
-      aria-pressed={selected===item.id} onClick={()=>onSelect(item.id)}>{item.number} · {item.label}</button>)}
+    {items.map(item=><QyChoice key={item.id} type="button"
+      aria-pressed={selected===item.id} onClick={()=>onSelect(item.id)}>{item.number} · {item.label}</QyChoice>)}
   </div>;
 }
 
 export function ActionProgressCard({action,clock,onStop,disabled=false}:{action:ActionProgress|null;clock:number;onStop:()=>void;disabled?:boolean}){
   const progress=actionProgress(action,clock);
   if(!progress)return null;
-  if(progress.short)return <div className="place-action-progress"><button type="button" className="place-secondary" disabled={disabled} onClick={onStop}>停止行动</button></div>;
+  if(progress.short)return <div className="place-action-progress"><QyButton variant="secondary" disabled={disabled} onClick={onStop}>停止行动</QyButton></div>;
   return <div className="place-action-progress" aria-label="当前行动">
     <div><strong>{({gather:'采集中',craft:'制作中',skin:'剥皮中',rest:'休整中'} as Record<string,string>)[progress.kind]??'行动中'}</strong>
       <span>剩 {progress.remaining} 秒{progress.total>1?` · 第 ${progress.completed+1}/${progress.total} 批`:''}</span></div>
     <progress value={progress.fraction} max={1}/>
-    <button type="button" className="place-secondary" disabled={disabled} onClick={onStop}>停止行动</button>
+    <QyButton variant="secondary" disabled={disabled} onClick={onStop}>停止行动</QyButton>
   </div>;
 }

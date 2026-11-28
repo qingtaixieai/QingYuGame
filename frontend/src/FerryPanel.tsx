@@ -1,3 +1,4 @@
+import {QyButton} from './components/QyButton';
 import {Mountain, TreePine} from 'lucide-react';
 import type {FerryState, Item} from './types';
 
@@ -23,8 +24,8 @@ export function FerryPanel({ferry, items, clock, enabled, onContribute}: Props) 
           <progress aria-label={item === 'wood' ? '木头进度' : '石头进度'} value={amount} max={needed}/>
           <div>
             <small>背包 {owned}</small>
-            <button disabled={disabled} onClick={() => onContribute(item, 1)}>投入 1 个</button>
-            <button disabled={disabled} onClick={() => onContribute(item, needed - amount)}>补齐所需</button>
+            <QyButton disabled={disabled} onClick={() => onContribute(item, 1)}>投入 1 个</QyButton>
+            <QyButton disabled={disabled} onClick={() => onContribute(item, needed - amount)}>补齐所需</QyButton>
           </div>
         </div>;
       })}

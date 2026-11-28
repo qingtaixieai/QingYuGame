@@ -1,3 +1,4 @@
+import {QyButton} from './components/QyButton';
 import {createActionFeedback} from './components/ActionFeedback';
 import {productionProgress} from './shared/actionProgress';
 import type {ActionResult,ChestView} from './shared/protocol';
@@ -298,10 +299,10 @@ export function SceneView(props:Props){
     :actionDoor&&map?.level===2?shortName(actionDoor.name):roomName);
   const showRoomService=chosenComponent?chosenComponent.kind==='service':!selected||counterSelected||atCell&&!actionDoor;
   const enterLabel=map?.level===3?'返回街道':'进入'+(actionDoor?shortName(actionDoor.name):'房间');
-  const restAction=<button className="primary" disabled={!canRest} onClick={onRest}>旅店休整</button>;
-  const enterAction=actionDoor&&atDoor&&<button className="primary" disabled={!ready||!actionDoor.open}
-    onClick={()=>void action('/scene/door',{doorId:actionDoor.id})}>{enterLabel}</button>;
-  const stopAction=<button className="primary" disabled={busy||!connected} onClick={()=>void action('/stop')}>停止移动</button>;
+  const restAction=<QyButton disabled={!canRest} onClick={onRest}>旅店休整</QyButton>;
+  const enterAction=actionDoor&&atDoor&&<QyButton disabled={!ready||!actionDoor.open}
+    onClick={()=>void action('/scene/door',{doorId:actionDoor.id})}>{enterLabel}</QyButton>;
+  const stopAction=<QyButton disabled={busy||!connected} onClick={()=>void action('/stop')}>停止移动</QyButton>;
   function moveToCell(target:Hex,hit?:typeof interactions[number]){
     if(!ready)return;
     const cell=index.get(cellKey(target));
@@ -318,16 +319,16 @@ export function SceneView(props:Props){
     void action('/scene/move',{q:target.q,r:target.r,adjacent});
   }
   const serviceAction=showRoomService&&service==='inn'?restAction
-    :showRoomService&&service==='shop'?<button className="primary" disabled={!ready||!keeper} onClick={onShop}>商店交易</button>:null;
+    :showRoomService&&service==='shop'?<QyButton disabled={!ready||!keeper} onClick={onShop}>商店交易</QyButton>:null;
   const focusedObject=ownObjects.find(object=>object.id===chosenComponent?.id);
   const focusedLoot=ownLoot.find(item=>item.id===chosenComponent?.id);
   const focusedAction=focusedObject
-    ? <button className="primary" disabled={!ready||(focusedObject.kind==="resource"&&!!gatheringBlock(focusedObject))} onClick={()=>{
+    ? <QyButton disabled={!ready||(focusedObject.kind==="resource"&&!!gatheringBlock(focusedObject))} onClick={()=>{
         if(focusedObject.kind==='facility')onFacility(focusedObject);
         else void action('/production/start',{kind:'gather',objectId:focusedObject.id});
-      }}>{focusedObject.kind==='facility'?'制作':gatheringBlock(focusedObject)??'采集'}</button>
-    : focusedLoot?<button className="primary" disabled={!ready} onClick={()=>onLoot(focusedLoot.id)}>{focusedLoot.kind==='chest'?'打开货箱':'查看遗留物'}</button>:null;
-  const primary=resting?<button className="primary" disabled={lifeBusy} onClick={onCancelRest}>取消休整</button>
+      }}>{focusedObject.kind==='facility'?'制作':gatheringBlock(focusedObject)??'采集'}</QyButton>
+    : focusedLoot?<QyButton disabled={!ready} onClick={()=>onLoot(focusedLoot.id)}>{focusedLoot.kind==='chest'?'打开货箱':'查看遗留物'}</QyButton>:null;
+  const primary=resting?<QyButton disabled={lifeBusy} onClick={onCancelRest}>取消休整</QyButton>
     :moving?stopAction
     :selectedDoor?enterAction:focusedAction||serviceAction||enterAction;
   const remaining=route.length;
@@ -362,19 +363,19 @@ export function SceneView(props:Props){
     combatDraw(layer);
   },[combatDraw,combatLoot,combatActors,residents,profiles,index]);
   const extraActions=[
-    ...(serviceAction&&atDoor&&actionDoor&&!selected?[<button key="exit" className="place-secondary" disabled={!ready||!actionDoor.open}
-      onClick={()=>void action('/scene/door',{doorId:actionDoor.id})}>{enterLabel}</button>]:[]),
-    ...(map?.level===2?[<button key="leave" className="place-secondary" disabled={!ready} onClick={()=>void action('/scene/leave')}>返回青屿大陆</button>]:[]),
-    ...(map?.level===2?sceneSides(position,map.radius).map(direction=><button className="place-secondary" key={direction} disabled={!ready}
-      onClick={()=>void action('/scene/cross',{direction})}>向{names[direction]}跨越</button>):[]),
+    ...(serviceAction&&atDoor&&actionDoor&&!selected?[<QyButton key="exit"  disabled={!ready||!actionDoor.open}
+      onClick={()=>void action('/scene/door',{doorId:actionDoor.id})}>{enterLabel}</QyButton>]:[]),
+    ...(map?.level===2?[<QyButton variant="secondary" key="leave"  disabled={!ready} onClick={()=>void action('/scene/leave')}>返回青屿大陆</QyButton>]:[]),
+    ...(map?.level===2?sceneSides(position,map.radius).map(direction=><QyButton  key={direction} disabled={!ready}
+      onClick={()=>void action('/scene/cross',{direction})}>向{names[direction]}跨越</QyButton>):[]),
     ...ownObjects.filter(o=>o.id!==focusedObject?.id).map(o=>o.kind==='facility'
-      ?<button className="place-secondary" key={o.id} disabled={!ready} onClick={()=>onFacility(o)}>{o.name}制作</button>
-      :<button className="place-secondary" key={o.id} disabled={!ready||!!gatheringBlock(o)} onClick={()=>void action('/production/start',{kind:'gather',objectId:o.id})}>{gatheringBlock(o)??`采集${o.name}`}</button>),
-    ...ownLoot.filter(o=>o.id!==focusedLoot?.id).map(o=><button className="place-secondary" key={o.id} disabled={!ready} onClick={()=>onLoot(o.id)}>查看{o.name}</button>),
+      ?<QyButton  key={o.id} disabled={!ready} onClick={()=>onFacility(o)}>{o.name}制作</QyButton>
+      :<QyButton  key={o.id} disabled={!ready||!!gatheringBlock(o)} onClick={()=>void action('/production/start',{kind:'gather',objectId:o.id})}>{gatheringBlock(o)??`采集${o.name}`}</QyButton>),
+    ...ownLoot.filter(o=>o.id!==focusedLoot?.id).map(o=><QyButton  key={o.id} disabled={!ready} onClick={()=>onLoot(o.id)}>查看{o.name}</QyButton>),
     ...residents.filter(p=>selected&&same(p,selected)&&p.id!==me&&p.life==='alive'&&distance(p,position)===1)
-      .map(p=><button className="place-secondary" key={'trade:'+p.id} onClick={()=>props.onTrade(p.id)}>与{p.username}交接</button>),
-    ...residents.filter(p=>selected&&same(p,selected)&&p.id!==me&&p.life!=='dead').map(p=><button className="place-secondary" key={p.id} disabled={!ready}
-      onClick={()=>onBattle(p.id)}>与{p.username}战斗</button>),
+      .map(p=><QyButton  key={'trade:'+p.id} onClick={()=>props.onTrade(p.id)}>与{p.username}交接</QyButton>),
+    ...residents.filter(p=>selected&&same(p,selected)&&p.id!==me&&p.life!=='dead').map(p=><QyButton  key={p.id} disabled={!ready}
+      onClick={()=>onBattle(p.id)}>与{p.username}战斗</QyButton>),
   ];
   const secondary=extraActions.length===1?extraActions[0]:extraActions.length>1?<details><summary className="place-secondary">更多操作</summary><div>{extraActions}</div></details>:null;
   const battleSelf=battleView?.battle.actors.find(actor=>actor.accountId===me);
@@ -457,8 +458,8 @@ export function SceneView(props:Props){
       <div className={'exploration-controls '+(props.explorationCollapsed?'folded':'')}>
         <button className="exploration-toggle" aria-label={props.explorationCollapsed?'展开探索栏':'收起探索栏'} aria-controls="exploration-tools" aria-expanded={!props.explorationCollapsed} onClick={()=>{setExplorationTarget(null);props.onToggleExploration();}}>{props.explorationCollapsed?'▴':'▾'}</button>
         <div id="exploration-tools" hidden={props.explorationCollapsed}>
-      <Hotbar exploration signature={JSON.stringify([hotbarRevision,fireballPreparation,position.sceneId])} connected={connected}
-        busy={busy||moving} mode={explorationTarget??'inspect'} points={null} reaction={0} armor={0} onMessage={onMessage}
+      <Hotbar exploration character={residents.find(p=>p.id===me)?{name:residents.find(p=>p.id===me)!.username,hp:residents.find(p=>p.id===me)!.hp,maxHp:residents.find(p=>p.id===me)!.maxHp}:undefined} signature={JSON.stringify([hotbarRevision,fireballPreparation,position.sceneId])} connected={connected}
+        busy={busy||moving} mode={explorationTarget??'inspect'} points={null} armor={0} onMessage={onMessage}
         onEdit={()=>setExplorationTarget(null)} onAction={entry=>{
           if(entry.command==='equipment'){cancelSelection();onEquipment();return;}
           if(['potion','antidote','bandage'].includes(entry.command)){
@@ -472,10 +473,10 @@ export function SceneView(props:Props){
           }
           setExplorationTarget(entry.command==='quick-shot'?'attack':entry.command);
         }}
-        commands={explorationTarget&&<button onClick={cancelSelection}>取消选格</button>}/></div></div>}
+        commands={explorationTarget&&<QyButton variant="secondary" onClick={cancelSelection}>取消选格</QyButton>}/></div></div>}
     {!inBattle&&<MapChrome title={map?.name??'正在载入场景'} subtitle={map?.level===3?`${worldName} › ${map.name.split(' · ')[0]}`:worldName} zoom={Math.round(zoom*100)}
       onZoom={zoomBy} onFit={fit} onLocate={()=>locate(position)} onMessage={onMessage} toolsClass="scene-tools"/>}
-    {error&&<div className="scene-error" role="alert">{error}<button onClick={()=>setReload(v=>v+1)}>重试</button></div>}
+    {error&&<div className="scene-error" role="alert">{error}<QyButton onClick={()=>setReload(v=>v+1)}>重试</QyButton></div>}
     {map&&!inBattle&&<PlaceActions title={targetName} subtitle={status} primary={primary} progress={<>
       {progress&&selected&&same(selected,progress.cell)&&
         (progress.personal?(!chosenComponent||chosenComponent.kind==='service'):componentId===progress.targetId||!componentId&&cellComponents.length<=1)&&

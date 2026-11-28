@@ -1,0 +1,19 @@
+{
+  "width": 192,
+  "height": 64,
+  "slice": {
+    "top": 12,
+    "right": 32,
+    "bottom": 12,
+    "left": 32
+  },
+  "fill": "#345C49",
+  "center": "transparent; filled by renderer",
+  "edgeAlpha": [
+    0,
+    128,
+    255
+  ],
+  "source": "scripts/generate-button-assets.mjs",
+  "design": "Claude Opus 5.5 moss-stone concept approved 2026-11-28"
+}

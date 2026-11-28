@@ -1,0 +1,2 @@
+/** Decorative segments never intercept map or HUD controls. */
+export function RootstoneFrame(){return <div className="rootstone-segments" aria-hidden="true">{['surface','cap left','cap right','top center','top left','top right','shoulder left','shoulder right','bottom','divider left','divider right','joint outer-left','joint outer-right','joint upper-left','joint upper-right','joint lower-left','joint lower-right'].map(piece=><i key={piece} className={'rootstone-piece '+piece.split(' ').map(name=>'rs-'+name).join(' ')}/>)}</div>;}

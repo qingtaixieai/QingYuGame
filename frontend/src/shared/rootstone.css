@@ -1,0 +1,8 @@
+/* Rootstone theme: fixed corners, repeatable edges, independent slate underlay. */
+.qy-rootstone{position:relative;background:#455354 url('/assets/ui/rootstone/slate.png') repeat;background-size:384px 384px;color:#f5f1e8;isolation:isolate}
+.qy-rootstone::before{content:"";position:absolute;inset:-7px;border:24px solid transparent;border-image:url('/assets/ui/rootstone/frame.png') 160 / 24px / 0 round;pointer-events:none;z-index:-1}
+.qy-rootstone-control{background:#304540;border:9px solid transparent;border-image:url('/assets/ui/rootstone/control.png') 180 fill / 9px / 0 stretch;color:#f5f1e8;transition:filter .15s,transform .15s,box-shadow .15s}
+.qy-rootstone-control:hover:not([aria-disabled=true]):not(:disabled),.qy-rootstone-control:focus-visible{box-shadow:0 0 8px #a9c5a777;outline:1px solid #e9e3cc;outline-offset:1px}
+.qy-rootstone-control:active:not([aria-disabled=true]):not(:disabled){filter:brightness(.85);transform:translateY(3px) scale(.95);transition-duration:.05s}
+.qy-rootstone-control[aria-disabled=true],.qy-rootstone-control:disabled{filter:grayscale(1);opacity:1;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.qy-rootstone-control{transition:none}.qy-rootstone-control:active:not([aria-disabled=true]):not(:disabled){transform:none}}

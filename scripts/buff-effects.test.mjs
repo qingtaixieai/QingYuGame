@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {persistentBuffs,guardBuffs} from '../frontend/src/shared/buffEffects.ts';
+const poison={code:'poison',name:'中毒',description:'每次自身行动开始受到毒伤害',remaining:3,damage:1,sourceId:null};
+test('persistent counters preserve own-turn units and exploration pause without simulating time',()=>{const [b]=persistentBuffs([poison],true);assert.equal(b.count,3);assert.equal(b.unit,'次');assert.equal(b.paused,true);assert.equal(b.icon,'poison');assert.match(b.description,/自身行动开始/);assert.equal(poison.remaining,3)});
+test('guard appears only when authoritative stance and positive reaction points both hold',()=>{assert.deepEqual(guardBuffs(undefined),[]);assert.deepEqual(guardBuffs({shieldRaised:false,reactionPoints:2}),[]);assert.deepEqual(guardBuffs({shieldRaised:true,reactionPoints:0}),[]);const [b]=guardBuffs({shieldRaised:true,reactionPoints:1,armor:0});assert.equal(b.count,1);assert.equal(b.unit,'点');assert.equal(b.icon,'guard');assert.match(b.description,/实际减伤/);assert.match(b.description,/下次回合开始/)});
+test('expired effects vanish and unknown statuses use a generic icon without changing backend data',()=>{assert.deepEqual(persistentBuffs([{...poison,remaining:0}],false),[]);const [b]=persistentBuffs([{...poison,code:'future_buff',name:'新效果'}],false);assert.equal(b.icon,'effect');assert.equal(b.name,'新效果');assert.equal(b.paused,false);assert.equal(b.count,3)});

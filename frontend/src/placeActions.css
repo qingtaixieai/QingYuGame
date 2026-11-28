@@ -16,13 +16,16 @@
 .place-actions-detail { margin:6px 0; }
 .place-actions-buttons { display:grid; gap:6px; margin-top:6px; }
 .place-actions-buttons button { min-height:36px; }
+.place-actions-buttons .qy-button { min-height:44px; max-width:100%; }
 .place-actions-primary>button { width:100%; }
+.place-actions-primary>.qy-button { font-size:14px; }
+.place-actions-secondary .place-secondary { font-size:12px; font-weight:400; }
 .place-actions-secondary { display:flex; flex-wrap:wrap; gap:4px; }
 .place-actions-secondary details { position:relative; }
 .place-actions-secondary summary { display:grid; align-items:center; min-height:36px; cursor:pointer; }
 .place-actions-secondary details[open]>div { display:grid; gap:4px; padding-top:4px; }
 .place-actions .place-secondary { border:1px solid #b5c0a2; border-radius:6px; padding:5px 9px; background:#f3f3e3; color:#314936; }
-.place-actions button:disabled { opacity:.6; }
+.place-actions button:disabled:not(.qy-button) { opacity:.6; }
 .place-actions-world .world-place-occupant { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0; font-size:13px; }
 .place-actions-world .ferry-details button:disabled { cursor:not-allowed; }
 @media(max-height:600px) and (orientation:landscape) {

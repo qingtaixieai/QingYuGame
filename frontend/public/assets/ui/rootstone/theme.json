@@ -1,0 +1,22 @@
+{
+  "id": "rootstone",
+  "version": 1,
+  "reference": "materials-v7-sc2-structure",
+  "frame": {
+    "file": "frame.png",
+    "slice": 160,
+    "width": 24,
+    "repeat": "round"
+  },
+  "surface": {
+    "file": "slate.png",
+    "tileSize": 384
+  },
+  "control": {
+    "file": "control.png",
+    "slice": 180,
+    "width": 9
+  },
+  "states": "same base; pressed/disabled/highlight via CSS",
+  "source": "Original imagegen assets; SC2 structural reference only"
+}

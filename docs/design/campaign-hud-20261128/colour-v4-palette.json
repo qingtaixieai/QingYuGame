@@ -1,0 +1,16 @@
+{
+  "status": "candidate only, not implemented",
+  "surface": "#525d62",
+  "slot": "#354646",
+  "button": "#4e6557",
+  "text": "#f5f1e8",
+  "selection": "#e8e4d8",
+  "slotBorder": "#85938c",
+  "cost": "#d4c5a0",
+  "contrastTheoretical": {
+    "surfaceText": 6.01,
+    "buttonText": 5.61,
+    "slotText": 8.8
+  },
+  "notes": "Ratios calculated for flat HEX colors, not sampled from generated PNG; root frame, map, layout and icon semantics unchanged; disabled full grayscale."
+}

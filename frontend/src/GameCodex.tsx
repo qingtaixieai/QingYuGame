@@ -1,3 +1,5 @@
+import {QyChoice} from './components/QyControls';
+import {QyButton} from './components/QyButton';
 import {useEffect,useState} from 'react';
 import {api} from './api';
 import {CodexCardArt,useCodexPictures} from './CodexCardArt';
@@ -52,8 +54,8 @@ export function GameCodex({world}:{world:World|null}){
   function chooseTab(next:Tab){setTab(next);setSelected(null);}
   return <section className="game-codex" aria-label="青屿图鉴">
     <div className="sidebar-heading"><span className="tiny-label">QINGYU CODEX</span><h2>青屿图鉴</h2><p>查阅旅途中会遇到的事物。</p></div>
-    <div className="codex-filters" aria-label="图鉴分类">{tabs.map(([key,label])=><button key={key} aria-pressed={tab===key} onClick={()=>chooseTab(key)}>{label}</button>)}</div>
-    {tab==='terrain'&&<div className="codex-filters codex-layers" aria-label="地图层级">{([['world','一级地图'],['scene','二三级模块']] as const).map(([key,label])=><button key={key} aria-pressed={terrainLayer===key} onClick={()=>{setTerrainLayer(key);setSelected(null);}}>{label}</button>)}</div>}
+    <div className="codex-filters" aria-label="图鉴分类">{tabs.map(([key,label])=><QyChoice key={key} aria-pressed={tab===key} onClick={()=>chooseTab(key)}>{label}</QyChoice>)}</div>
+    {tab==='terrain'&&<div className="codex-filters codex-layers" aria-label="地图层级">{([['world','一级地图'],['scene','二三级模块']] as const).map(([key,label])=><QyChoice key={key} aria-pressed={terrainLayer===key} onClick={()=>{setTerrainLayer(key);setSelected(null);}}>{label}</QyChoice>)}</div>}
     {active&&<article className="codex-entry" aria-label={active.name+'详情'}><h3>{active.name}</h3><p>{active.description||'暂无简介。'}</p>{active.condition&&<small>{active.condition}</small>}</article>}
     <div className="codex-body">
       <ul className="codex-list">{entries.map(entry=><li key={entry.key}>
@@ -63,7 +65,7 @@ export function GameCodex({world}:{world:World|null}){
           <span className="codex-card-copy"><small>{category}</small><span>{entry.description||'暂无简介。'}</span></span>
         </button>
       </li>)}</ul>
-      {!entries.length&&usesCatalog&&(failed?<div className="empty" role="alert">图鉴数据暂未载入 <button className="soft-button" onClick={()=>setAttempt(n=>n+1)}>重试</button></div>
+      {!entries.length&&usesCatalog&&(failed?<div className="empty" role="alert">图鉴数据暂未载入 <QyButton  onClick={()=>setAttempt(n=>n+1)}>重试</QyButton></div>
         :<p className="empty">{catalog?'暂无图鉴条目。':'正在读取图鉴条目…'}</p>)}
     </div>
     <small className="codex-scroll-hint">滚动浏览 · 点卡片查看完整说明</small>

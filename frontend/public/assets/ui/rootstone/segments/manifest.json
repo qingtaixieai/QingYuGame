@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "assembly": "low sides, high center, level bottom",
+  "assets": {
+    "left-cap.png": "exec-ae1e7e50-3c5b-4100-9887-4c7705d4c9da.png",
+    "shoulder.png": "exec-9a5297f9-c0d9-4705-a75c-e2cfdf5a17d9.png",
+    "top.png": "exec-ae1a7875-e0ee-4bd3-8e2e-ada64c37dacc.png",
+    "bottom.png": "exec-7807cec0-3cd2-4bf1-aa0c-558402ebb539.png",
+    "divider.png": "exec-a77e2b66-2f1c-41b5-826c-9ab4864284cd.png",
+    "icons.png": "exec-a55bc34a-b98a-4774-9ad1-523fe32c26d8.png",
+    "portrait.png": "exec-ff5c502a-5396-40d9-81c7-d548ea8a1203.png"
+  },
+  "rightCap": "CSS mirrored left-cap",
+  "rightShoulder": "CSS mirrored shoulder",
+  "borderWidth": 14,
+  "shoulderDrop": 28,
+  "production": "individually generated transparent pieces; no whole-frame source",
+  "measured": {
+    "desktopBodyHeight": 180,
+    "landscapeBodyHeight": 160,
+    "bottomDecorationExtension": 0,
+    "desktopShoulderDrop": 30,
+    "landscapeShoulderDrop": 28,
+    "slotSize": 44,
+    "dividerWidth": 20,
+    "landscapeDividerHeight": 106,
+    "descriptionBottomGapDesktop": 14,
+    "descriptionBottomGapLandscape": 6
+  },
+  "activeFrameVersion": 3,
+  "activeFrameFiles": [
+    "left-cap-v3.png",
+    "divider-v3.png",
+    "rail-v3.png",
+    "joint-v3.png",
+    "shoulder.png"
+  ],
+  "approval": "local revision candidate; user aesthetic approval pending"
+}

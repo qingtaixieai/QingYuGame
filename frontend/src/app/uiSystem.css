@@ -1,0 +1,137 @@
+/* Opt-in compatibility for legacy module selectors. No game rules live here. */
+:is(.character-panel,.production-in-character,.shop-dialog,.container-page) .qy-button {
+  min-height:44px; max-width:100%; padding:10px 26px; border:0;
+  background:transparent; color:var(--qy-button-ink); border-radius:4px;
+  font-size:14px; font-weight:700; line-height:1.4;
+}
+:is(.character-panel,.production-in-character,.shop-dialog,.container-page) .qy-button:disabled {opacity:1}
+:is(.shop-dialog,.container-page).qy-panel {background:var(--qy-surface);color:var(--qy-text);border-color:var(--qy-border);border-radius:6px}
+:is(.character-panel,.production-in-character,.shop-dialog,.container-page) .qy-field {
+  min-height:44px; padding:8px 12px; border:1px solid var(--qy-border);border-radius:4px;
+  background:#fffdf5;color:var(--qy-text);font-size:14px;
+}
+.character-panel .item-detail {border-color:var(--qy-border);background:var(--qy-surface);border-radius:4px;padding:12px}
+.character-panel .item-detail p {line-height:1.6;margin:8px 0}
+:is(.character-panel,.container-page) :is(.item-slot,.container-slot) {border-radius:4px;border-color:var(--qy-border);background:var(--qy-surface-inset);min-height:44px;min-width:44px}
+:is(.character-panel,.container-page) :is(.item-slot,.container-slot):focus-visible {outline:2px solid var(--qy-focus);outline-offset:2px}
+.production-in-character {font-size:14px;color:var(--qy-text);line-height:1.5}
+.production-in-character>p {font-size:12px;line-height:1.5;margin:0 0 12px;color:var(--qy-muted)}
+.production-in-character .production-columns {display:flex;flex-direction:column;gap:16px}
+.production-in-character .production-columns>nav {position:relative;display:flex;flex-direction:column;gap:4px;width:100%;max-height:clamp(160px,32vh,280px);overflow:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--qy-border) transparent}
+.production-in-character .production-columns>nav>button.qy-choice {
+  display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;text-align:left;
+  width:100%;min-height:58px;padding:8px 10px;background:transparent;border:1px solid transparent;
+  border-bottom-color:var(--qy-border);border-radius:4px;color:var(--qy-text);font-weight:400;
+}
+.production-in-character .production-columns>nav>button.qy-choice[aria-pressed=true] {background:var(--qy-selected);border-color:var(--qy-focus);box-shadow:inset 3px 0 var(--qy-focus)}
+.production-in-character .production-columns>nav>button>span {min-width:0}
+.production-in-character .production-columns>nav>button strong {font-size:14px;display:block}
+.production-in-character .production-columns>nav>button small {display:block;font-size:12px;line-height:1.4;color:var(--qy-muted);margin-top:3px}
+.production-in-character .production-columns>section {min-width:0;border-top:1px solid var(--qy-border);padding-top:12px}
+.production-in-character h3 {font-size:14px;margin:0 0 12px}
+.production-in-character ul {padding:0;list-style:none;margin:0 0 12px}
+.production-in-character li {padding:10px;border:1px solid var(--qy-border);border-radius:4px;background:var(--qy-surface);margin:6px 0}
+.production-in-character li small {display:block;font-size:12px;line-height:1.5;color:var(--qy-muted);margin-top:4px}
+.production-in-character li .qy-hint {display:block;margin-bottom:0}
+.production-in-character .production-batches {display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.production-in-character .production-batches .qy-choice {min-height:44px;padding:8px 12px}
+.production-in-character .production-columns>section>.qy-button {width:100%;margin:6px 0}
+.shop-dialog>nav .qy-choice {min-height:44px;padding:8px 16px;border:1px solid var(--qy-border);border-radius:4px;font-size:14px;background:var(--qy-surface-inset);color:var(--qy-text)}
+.shop-dialog>nav .qy-choice[aria-pressed=true] {background:var(--qy-primary);color:var(--qy-surface);border-color:var(--qy-primary)}
+.shop-dialog .shop-products>button {border-radius:4px;border-color:var(--qy-border);background:var(--qy-surface-inset);min-height:64px}
+.shop-dialog .shop-products>button:focus-visible {outline:2px solid var(--qy-focus);outline-offset:2px}
+.shop-dialog .shop-cart {background:var(--qy-surface-inset);border-color:var(--qy-border);border-radius:4px}
+.shop-dialog .shop-line {gap:8px}
+.shop-dialog .shop-line .qy-field {width:76px}
+.shop-dialog .shop-line .qy-button {padding:8px 24px;min-width:96px;font-size:12px}
+@media(max-height:600px) and (orientation:landscape) {
+  .production-in-character {font-size:13px}
+  .production-in-character .production-columns {gap:12px}
+  .production-in-character .production-columns>nav {max-height:128px}
+  .production-in-character .production-columns>nav>button.qy-choice {min-height:54px;padding:6px 8px;gap:8px}
+  .shop-dialog .shop-line {flex-wrap:wrap}
+}
+
+/* Shared shell and secondary windows: retain layout anchors and native roles. */
+:is(.sidebar,.place-actions,.map-tools,.map-title,.loot-panel,.social-dialog,.battle-inventory,.life-panel,.death-overlay>section,.image-manager) {
+  color:var(--qy-text);border-color:var(--qy-border);border-radius:6px;
+}
+:is(.sidebar,.place-actions,.loot-panel,.social-dialog,.battle-inventory,.life-panel,.death-overlay>section,.image-manager) {background:var(--qy-surface)}
+.sidebar {border-radius:0}
+.sidebar-heading {border-bottom:1px solid #b5c2a055}
+.sidebar-heading h2 {font-weight:600}
+:is(.character-tabs,.filters,.auth-tabs,.chat-tabs,.codex-tabs,.battle-inventory nav,.combat-history nav) {gap:4px}
+:is(.character-tabs,.filters,.auth-tabs,.chat-tabs,.codex-tabs,.battle-inventory nav,.combat-history nav)>button {
+  min-height:44px;min-width:44px;border-radius:4px;font-size:14px;
+  background:var(--qy-surface-inset);color:var(--qy-text);border:1px solid transparent;
+}
+:is(.character-tabs,.filters,.auth-tabs,.chat-tabs,.codex-tabs,.battle-inventory nav,.combat-history nav)>button:is(.active,[aria-pressed=true],[aria-selected=true]) {background:var(--qy-primary);color:var(--qy-surface);border-color:var(--qy-primary);font-weight:700}
+:is(.character-tabs,.filters,.auth-tabs,.chat-tabs,.codex-tabs,.battle-inventory nav)>button:focus-visible {outline:2px solid var(--qy-focus);outline-offset:2px}
+:is(.place-row,.traveler-row,.chat-contacts) {border-color:var(--qy-border)}
+.place-row {border-radius:4px}
+.place-row.selected {background:var(--qy-selected);box-shadow:inset 3px 0 var(--qy-focus)}
+:is(.rail,.map-tool-items,.chat-toolbar,.container-head,.loot-panel header) button {min-width:44px;min-height:44px}
+.place-actions header>button {min-width:44px;min-height:44px;width:44px;height:44px}
+.rail>button {border-radius:4px}
+.rail>button.active {background:var(--qy-selected);color:var(--qy-primary);box-shadow:inset 3px 0 var(--qy-focus)}
+:is(.place-actions,.loot-panel,.social-dialog,.battle-inventory,.life-panel,.death-overlay,.image-manager,.ferry-details,.logistics-panel,.auth-form,.pending-card,.conversation) .qy-button {
+  min-height:44px;max-width:100%;padding:10px 26px;border:0;border-radius:4px;
+  background:transparent;color:var(--qy-button-ink);font-size:14px;font-weight:700;line-height:1.4;
+}
+:is(.place-actions,.loot-panel,.social-dialog,.battle-inventory,.life-panel,.death-overlay,.image-manager,.ferry-details,.logistics-panel,.auth-form,.pending-card,.conversation) .qy-button:disabled {opacity:1}
+:is(.auth-form,.loot-panel,.social-dialog,.battle-inventory,.logistics-panel,.conversation) .qy-field {
+  min-height:44px;padding:8px 12px;border:1px solid var(--qy-border);border-radius:4px;
+  background:#fffdf5;color:var(--qy-text);font-size:14px;box-shadow:none;
+}
+:is(.auth-form,.loot-panel,.social-dialog,.conversation) .qy-field:focus {outline:2px solid var(--qy-focus);outline-offset:1px}
+.auth-form .qy-button.full {width:100%}
+.chat-tabs {padding:0 8px 8px}
+.chat-tabs>button {flex:1;padding:8px 4px;font-size:12px}
+.chat-history {padding:12px;line-height:1.6}
+.chat-message {border-radius:4px}
+.chat-composer {border-top-color:var(--qy-border);gap:6px}
+.chat-composer .qy-field {resize:vertical;min-height:58px}
+.chat-composer .chat-send-row .qy-button {min-width:92px}
+.chat-toolbar small {font-size:12px;color:var(--qy-muted)}
+.conversation-title {min-height:44px;border-bottom:1px solid #b5c2a055}
+.chat-contacts .place-row {min-height:56px;background:var(--qy-surface)}
+.chat-history .history-more {font-size:12px}
+.chat-emotes button {min-width:44px;min-height:44px;border-radius:4px}
+.chat-emotes button:focus-visible {outline:2px solid var(--qy-focus);outline-offset:2px}
+.loot-panel .drop-bump {min-width:44px;min-height:44px;border-radius:4px;background:var(--qy-surface-inset);border:1px solid var(--qy-border);color:var(--qy-text)}
+.loot-panel .drop-row {gap:8px;border-color:var(--qy-border)}
+.loot-panel .drop-bump:focus-visible {outline:2px solid var(--qy-focus);outline-offset:2px}
+.ferry-details .ferry-material>div:last-child {flex-wrap:wrap;gap:6px}
+.ferry-details .qy-button {padding:8px 24px;font-size:12px}
+.codex-tabs>button {padding:8px}
+.codex-card {border-radius:4px;border-color:var(--qy-border)}
+.action-hotbar {border-color:#789477;background:#254b3cf5;border-radius:4px;box-shadow:0 4px 16px #193b3024}
+.action-hotbar-heading [role=tablist]>button {min-height:36px;border-radius:4px;color:#e4ead7}
+.action-hotbar-heading [role=tablist]>button[aria-selected=true] {background:#527254;color:#fff6d8;box-shadow:inset 0 -2px #d8dda6}
+.action-slot-row .action-slot {border-radius:4px;border-color:#829b7d;background:#325b4a;color:#f4efda}
+.action-slot-row .action-slot.chosen {background:#537650;border-color:#e5e4b1;box-shadow:inset 0 0 0 1px #d9dfa1}
+.action-slot-row .action-slot[aria-disabled=true]:not(.slot-selected) {border-style:dashed;color:#c0c9b5}
+.action-slot-row .action-slot:focus-visible {outline:2px solid #f4e8b2;outline-offset:-3px}
+.action-hotbar .slot-editor select {min-height:44px;border-radius:4px;border:1px solid var(--qy-border);background:var(--qy-surface);color:var(--qy-text)}
+.battle-turn-track {border-color:var(--qy-border)}
+.battle-inventory .qy-choice {min-height:44px;max-width:100%;border:1px solid var(--qy-border);border-radius:4px;background:var(--qy-surface-inset);color:var(--qy-text);font-size:14px;padding:8px 12px}
+.battle-inventory .qy-choice:is([aria-selected=true],[aria-checked=true]) {background:var(--qy-selected);color:var(--qy-text);border-color:var(--qy-focus);box-shadow:inset 3px 0 var(--qy-focus)}
+.battle-inventory {pointer-events:auto}
+.battle-inventory header button {min-width:44px;min-height:44px;width:44px;height:44px}
+.battle-inventory .equipment-card {background:var(--qy-surface-inset);color:var(--qy-text);border-color:var(--qy-border);border-radius:4px}
+.battle-inventory :is(.equipment-card small,.equipment-card>span,.battle-equipment-preview>div:not(.equipment-deltas)>span:first-child) {color:var(--qy-muted)}
+.battle-inventory .equipment-warning {color:#895c30}
+.social-dialog select,.logistics-panel select {min-height:44px;padding:8px 12px;border-color:var(--qy-border);border-radius:4px;background:#fffdf5;color:var(--qy-text)}
+@media(max-height:600px) and (orientation:landscape) {
+  :is(.character-tabs,.filters,.chat-tabs,.codex-tabs)>button {font-size:12px;padding:6px}
+  .sidebar-heading {padding-top:8px;padding-bottom:8px}
+  .chat-tabs {padding:0 6px 4px}
+  .chat-history {padding:8px}
+  .chat-composer .qy-field {min-height:44px;height:44px;resize:none}
+  .conversation .chat-send-row .qy-button {padding:8px 24px;font-size:12px;min-width:88px}
+  .conversation-title {gap:4px}
+  .conversation-title small {font-size:10px}
+  .chat-toolbar {min-height:44px}
+  .chat-toolbar small {font-size:10px}
+  .rail {overflow-y:auto;scrollbar-width:thin}
+}
