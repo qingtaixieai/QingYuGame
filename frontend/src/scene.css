@@ -27,12 +27,12 @@
 .battle-surface-shared .battle-grain{display:none}
 .game-shell:has(.scene-view:not([hidden]) .place-actions) .production-progress[data-task-kind='rest']{display:none}
 
-/* Anchor the combat HUD beside the scene so the camera does not have to move on entry. */
+/* Center order cards in the map viewport without changing the scene camera. */
 .game-shell .battle-surface-shared .initiative-shell{
-  left:calc(var(--rail-width) + 12px); right:auto; align-items:flex-start;
-  width:min(34vw,335px); top:calc(var(--top-height,76px) + 4px);
+  left:calc(var(--rail-width) + 12px); right:12px; margin-inline:auto; align-items:center;
+  width:min(34vw,335px,calc(100% - var(--rail-width) - 24px)); top:calc(var(--top-height,76px) + 4px);
 }
-.battle-surface-shared .initiative-strip{max-width:100%}
+.game-shell .battle-surface-shared .initiative-strip{width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:thin}
 .battle-surface-shared .battle-resources{
   position:absolute; z-index:5; left:calc(var(--rail-width) + 12px);
   top:calc(var(--top-height,76px) + 177px);
@@ -58,3 +58,7 @@
 @media(max-height:600px) and (orientation:landscape){
  .game-shell .exploration-controls{left:calc(var(--scene-ui-left) + 6px);right:max(65px,calc(env(safe-area-inset-right) + 56px))}
 }
+
+/* Selected-cell objects stay below Buffs and above the compact command deck. */
+.game-shell .battle-surface-shared .battle-cell-loot{top:calc(var(--top-height,76px) + 58px);max-width:min(230px,calc(50vw - var(--rail-width) - 24px));max-height:min(28%,max(44px,calc(100% - var(--top-height,76px) - 58px - 190px)));gap:5px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#829577 #ece8d4}
+.game-shell .battle-surface-shared .battle-cell-loot>.qy-choice{min-height:44px;flex:0 0 auto;box-sizing:border-box;padding:6px 8px;line-height:1.3;font-size:12px;text-align:left;white-space:normal}

@@ -21,9 +21,9 @@ export function BuffBar({effects,floating=false,layoutKey=''}:{effects:readonly 
   const bar=host.current,shell=bar?.closest<HTMLElement>('.game-shell');if(!floating||!keys||!bar||!shell)return;
   let frame=0;const visible=(element:Element)=>{const box=element.getBoundingClientRect();return box.width>0&&box.height>0&&getComputedStyle(element).visibility!=='hidden';};
   const blockers=Array.from(shell.querySelectorAll('.map-title,.initiative-shell,.battle-resources')).filter(visible);
-  const measure=()=>{const box=shell.getBoundingClientRect(),style=getComputedStyle(shell);const rail=parseFloat(style.getPropertyValue('--rail-width'))||42,header=parseFloat(style.getPropertyValue('--top-height'))||42;const initiative=shell.querySelector('.initiative-shell');let top=header+8;
-   if(initiative&&visible(initiative))top=initiative.getBoundingClientRect().bottom-box.top+6;
-   else for(const title of shell.querySelectorAll('.map-title'))if(visible(title))top=Math.max(top,title.getBoundingClientRect().bottom-box.top+6);
+  const measure=()=>{const box=shell.getBoundingClientRect(),style=getComputedStyle(shell);const rail=parseFloat(style.getPropertyValue('--rail-width'))||42,header=parseFloat(style.getPropertyValue('--top-height'))||42;let top=header+8;
+   const left=box.left+rail+12,width=Math.min(bar.offsetWidth||280,280);
+   for(const obstacle of shell.querySelectorAll('.map-title,.initiative-shell'))if(visible(obstacle)){const rect=obstacle.getBoundingClientRect();if(rect.left<left+width+8&&rect.right>left-8)top=Math.max(top,rect.bottom-box.top+6);}
    const next={left:rail+12,top:Math.round(top),maxWidth:Math.max(44,Math.min(280,box.width-rail-28))};
    setAnchor(old=>old.left===next.left&&old.top===next.top&&old.maxWidth===next.maxWidth?old:next);
    shell.style.setProperty('--qy-buff-top',next.top+'px');shell.style.setProperty('--qy-buff-shift',Math.min(bar.offsetWidth,280)+8+'px');

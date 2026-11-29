@@ -1,0 +1,102 @@
+{
+  "boxes": [
+    {
+      "width": 1280,
+      "battle": true,
+      "rail": 66,
+      "initiative": {
+        "x": 505.5,
+        "y": 80,
+        "width": 335,
+        "height": 160,
+        "position": "absolute"
+      },
+      "buff": {
+        "x": 78,
+        "y": 50,
+        "width": 90.96875,
+        "height": 44,
+        "position": "absolute"
+      },
+      "social": {
+        "x": 1072,
+        "y": 90,
+        "width": 130,
+        "height": 44,
+        "position": "absolute"
+      },
+      "card": null
+    },
+    {
+      "width": 1280,
+      "battle": false,
+      "rail": 66,
+      "initiative": null,
+      "buff": null,
+      "social": {
+        "x": 784,
+        "y": 90,
+        "width": 130,
+        "height": 44,
+        "position": "absolute"
+      },
+      "card": {
+        "x": 922,
+        "y": 90,
+        "width": 280,
+        "height": 105,
+        "position": "absolute"
+      }
+    },
+    {
+      "width": 844,
+      "battle": true,
+      "rail": 42,
+      "initiative": {
+        "x": 318,
+        "y": 46,
+        "width": 250,
+        "height": 91,
+        "position": "absolute"
+      },
+      "buff": {
+        "x": 54,
+        "y": 50,
+        "width": 79.0625,
+        "height": 44,
+        "position": "absolute"
+      },
+      "social": {
+        "x": 656,
+        "y": 50,
+        "width": 130,
+        "height": 44,
+        "position": "absolute"
+      },
+      "card": null
+    },
+    {
+      "width": 844,
+      "battle": false,
+      "rail": 42,
+      "initiative": null,
+      "buff": null,
+      "social": {
+        "x": 436,
+        "y": 50,
+        "width": 130,
+        "height": 44,
+        "position": "absolute"
+      },
+      "card": {
+        "x": 574,
+        "y": 50,
+        "width": 212,
+        "height": 105,
+        "position": "absolute"
+      }
+    }
+  ],
+  "findings": [],
+  "errors": []
+}
