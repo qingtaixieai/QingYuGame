@@ -41,10 +41,13 @@ public class SceneContentService {
     blocked.add(cell.hex());
    }
   }
+  boolean camp=version==0&&!town&&SceneLoggingCamp.site(world).filter(map.owner()::equals).isPresent();
+  var reserved=camp?SceneLoggingCamp.reservedCells():Set.<WorldMap.Hex>of();
   var available=new ArrayList<>(map.cells().stream()
       .filter(c->c.walkable()&&!CLEAR_TERRAIN.contains(c.terrain()))
       .filter(c->!taken.contains(c.hex())&&!blocked.contains(c.hex())&&WorldMap.distance(c.hex(),CENTER)<radius-1)
       .filter(c->!town||WorldMap.distance(c.hex(),CENTER)>=5)
+      .filter(c->!reserved.contains(c.hex()))
       .sorted(Comparator.comparingInt(SceneMap.Cell::q).thenComparingInt(SceneMap.Cell::r)).toList());
   Collections.shuffle(available,new Random(world.seed()^sceneId.getMostSignificantBits()^sceneId.getLeastSignificantBits()^version));
   List<String> kinds=version==0?switch(tile.terrain()){
@@ -59,9 +62,15 @@ public class SceneContentService {
    default->List.of("fiber");
   };
   var placed=new ArrayList<>(existing);
+  var occurrences=new HashMap<String,Integer>();
+  long layoutSeed=world.seed()^sceneId.getMostSignificantBits()^sceneId.getLeastSignificantBits();
   for(String code:kinds){
-   var cell=available.stream().filter(c->placed.stream().allMatch(p->WorldMap.distance(p,c.hex())>=3))
-       .sorted(Comparator.comparingInt(c->terrainFit(code,c.terrain())))
+   int occurrence=occurrences.merge(code,1,Integer::sum)-1;
+   var choices=version==0&&!town&&Set.of("forest","hill","mountain").contains(tile.terrain())
+       ?SceneResourceLayout.rank(map,available,tile.terrain(),code,layoutSeed,occurrence):available;
+   var cell=choices.stream().filter(c->placed.stream().allMatch(p->WorldMap.distance(p,c.hex())>=3))
+       // The authored preference already includes terrain fit; legacy placement keeps its order.
+       .sorted(Comparator.comparingInt(c->choices==available?terrainFit(code,c.terrain()):0))
        .filter(c->topology.connected(access,c.hex(),blocked)).findFirst().orElse(null);
    if(cell==null)continue;
    available.remove(cell);placed.add(cell.hex());

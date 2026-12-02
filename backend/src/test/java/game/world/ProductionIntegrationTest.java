@@ -278,5 +278,23 @@ class ProductionIntegrationTest {
   var next=p.hex().neighbors().stream().filter(h->runtime.map(p.sceneId()).cells().stream().anyMatch(c->c.hex().equals(h)&&c.walkable())).findFirst().orElseThrow();runtime.put(a,p.sceneId(),next);world.startBattle(a,npc.id(),world.map().version());assertFalse(loot.views().containsKey(id));
  }}
  @Test void noIdleTimeoutAndSceneDepartureReleaseChest(){synchronized(world){var a=actor();local(a);var id=chest(a);world.openChest(a,id,world.map().version(),null);tx().executeWithoutResult(st->loot.pruneViews(System.currentTimeMillis()+24*60*60_000L));assertTrue(loot.views().containsKey(id));world.leaveScene(a,world.map().version());assertFalse(loot.views().containsKey(id));}}
+ @Test void newResourceCompositionsKeepQuotasReachabilityAndSavedCoordinates(){synchronized(world){
+  var worldMap=world.map();var camp=SceneLoggingCamp.site(worldMap).orElseThrow();
+  var forest=worldMap.tiles().stream().filter(t->t.terrain().equals("forest")&&t.place()==null&&!t.hex().equals(camp)).findFirst().orElseThrow().hex();
+  var hill=worldMap.tiles().stream().filter(t->t.terrain().equals("hill")&&t.place()==null).findFirst().orElseThrow().hex();
+  for(var owner:List.of(forest,hill,camp)){
+   var map=tx().execute(st->runtime.outdoor(worldMap,owner));
+   var rows=db.queryForList("select code,q,r,capacity,duration_ms,respawn_ms,tool from scene_objects where scene_id=? and kind='resource' order by code,q,r",map.id());
+   var counts=new HashMap<String,Integer>();var positions=new ArrayList<WorldMap.Hex>();
+   for(var row:rows){String code=(String)row.get("code");counts.merge(code,1,Integer::sum);var h=new WorldMap.Hex(((Number)row.get("q")).intValue(),((Number)row.get("r")).intValue());
+    assertTrue(map.topology().connected(new WorldMap.Hex(0,0),h,Set.of()));
+    assertTrue(positions.stream().allMatch(p->WorldMap.distance(p,h)>=3));positions.add(h);
+    if(owner.equals(camp))assertFalse(SceneLoggingCamp.reservedCells().contains(h));
+   }
+   assertEquals(owner.equals(hill)?Map.of("iron_ore",2,"fiber",1):Map.of("wood",3,"fiber",1),counts);
+   assertEquals(map,tx().execute(st->runtime.outdoor(worldMap,owner)));
+   assertEquals(rows,db.queryForList("select code,q,r,capacity,duration_ms,respawn_ms,tool from scene_objects where scene_id=? and kind='resource' order by code,q,r",map.id()));
+  }
+ }}
 
 }

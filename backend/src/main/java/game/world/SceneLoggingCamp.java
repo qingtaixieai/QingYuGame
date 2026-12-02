@@ -25,6 +25,9 @@ final class SceneLoggingCamp {
         new WorldMap.Hex(-1,3),new WorldMap.Hex(0,3),new WorldMap.Hex(1,2),
         new WorldMap.Hex(2,1),new WorldMap.Hex(3,1));
     private record Camp(UUID scene,UUID monster,int patrol,Long restock){}
+    static Set<WorldMap.Hex> reservedCells(){
+        var cells=new HashSet<>(PATH);cells.addAll(FENCE);cells.addAll(PATROL);cells.add(CHEST);return Set.copyOf(cells);
+    }
     private final JdbcTemplate db;
     private final SceneService scenes;
     private final CharacterService characters;
