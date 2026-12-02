@@ -51,3 +51,16 @@
 .place-action-progress{padding:9px 0;border-top:1px solid #a5ac9944;display:flex;flex-wrap:wrap;align-items:center;gap:7px}
 .place-action-progress>div{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;font-size:12px}
 .place-action-progress progress{flex:1;min-width:70px;height:9px;accent-color:#779466}
+
+/* One contextual card above the existing HUD, including short landscape screens. */
+.game-shell .place-actions.battle-context{top:calc(var(--top-height,76px) + 58px);bottom:auto;box-sizing:border-box;max-height:calc(100% - var(--top-height,76px) - 58px - 204px);overscroll-behavior:contain;scrollbar-width:thin}
+.battle-context .place-components{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.battle-context .place-components button{flex:none;min-height:44px}
+.battle-context .battle-selection{padding:4px 0;text-align:left}
+.battle-context .withdraw-row button{min-height:44px}
+.battle-context .place-actions-detail{border-top:1px solid #bdc5ae;padding-top:5px}
+.battle-context header>div{overflow:hidden}
+.battle-context header h3,.battle-context header p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-shell:has(.battle-context) .social-launch.qy-button{right:var(--place-right);top:calc(var(--top-height,76px) + 8px)}
+@media(max-height:600px) and (orientation:landscape){.game-shell .place-actions.battle-context{max-height:calc(100% - var(--top-height,42px) - 58px - 184px)}}
+@media(max-height:600px) and (orientation:landscape){.game-shell:has(.slot-editor) .place-actions.battle-context{max-height:calc(100% - var(--top-height,42px) - 58px - 238px)}}

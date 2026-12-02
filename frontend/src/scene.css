@@ -22,7 +22,7 @@
 
 .scene-view[hidden]{display:none}
 .game-shell .battle-surface.battle-surface-shared{background:transparent;pointer-events:none}
-.battle-surface-shared>:is(.combat-log,.participant-info,.intent-info,.battle-cell-loot,.battle-tools,.action-hotbar,.battle-actions),
+.battle-surface-shared>:is(.combat-log,.participant-info,.intent-info,.battle-cell-loot,.battle-tools,.action-hotbar,.battle-actions,.place-actions),
 .battle-surface-shared .battle-resources>:is(.loot-battle-open,.battle-ammo){pointer-events:auto}
 .battle-surface-shared .battle-grain{display:none}
 .game-shell:has(.scene-view:not([hidden]) .place-actions) .production-progress[data-task-kind='rest']{display:none}

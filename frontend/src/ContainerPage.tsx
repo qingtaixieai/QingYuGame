@@ -73,7 +73,7 @@ export function ContainerPage({version,battle,me,clock,connected,position,sceneP
     <span className={'container-glyph kind-'+(container?.kind||'corpse')}>{container?.kind==='corpse'?<Skull size={30}/>:<Package size={30}/>}</span>
     <div className="container-title">
       <h2>{container?container.name:'遗留物'}</h2>
-      {container&&<small>{kindName(container.kind)}{container.carrierId?' · 背包中':` · 地上 ${container.q},${container.r}`} · {remaining(container.expiresAt,clock)}</small>}
+      {container&&<small>{kindName(container.kind)}{container.carrierId?' · 背包中':battle.active||scenePosition?` · 当前场景 ${container.battleQ},${container.battleR}`:` · 地上 ${container.q},${container.r}`} · {remaining(container.expiresAt,clock)}</small>}
     </div>
     {container?.kind==='corpse'&&<span className={'container-badge '+(container.itemCount>0?'fresh':'done')}>{container.itemCount>0?'未搜刮':'已搜刮'}</span>}
     <button className="icon-button" aria-label="关闭" disabled={busy} onClick={onClose}><X size={18}/></button>

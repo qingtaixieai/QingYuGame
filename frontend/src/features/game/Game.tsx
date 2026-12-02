@@ -308,7 +308,7 @@ export function Game({me,onLogout,onAccessLost}:GameProps){
   const battleLoot=useMemo(()=>activeBattleId?loot.filter(item=>item.battleId===activeBattleId):[],[loot,activeBattleId]);
   const battleProps:BattleViewProps|undefined=battle.active?{
     battle,me:me.id,items,revision:hotbarRevision,connected,clock,onChanged:refreshBattle,onMessage:setMessage,
-    loot:battleLoot,onLoot:id=>id?setContainerOpen(id):setLootOpen(true)
+    chestViews,loot:battleLoot,onLoot:id=>id?setContainerOpen(id):setLootOpen(true)
   }:undefined;
   const battleSceneId=battleProps?.battle.sceneId;
   const battleActor=battleProps?.battle.actors.find(actor=>actor.accountId===me.id);

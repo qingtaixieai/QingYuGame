@@ -39,3 +39,8 @@
 
 /* Situational guard counters are in BuffBar, never a permanent resource here. */
 .action-hotbar[data-theme=rootstone] .hotbar-resources>span{font-size:11px}.action-hotbar[data-theme=rootstone] .hotbar-resources>span::after{content:none}
+
+/* A conditional guard command must fit the same low side frame, at44px per target. */
+.game-shell .action-hotbar[data-theme=rootstone] .hotbar-commands:has(>button:nth-child(3)){display:grid;grid-template-columns:44px 44px;grid-template-rows:44px 44px;align-content:center;gap:4px;flex:0 0 92px;height:116px;padding:10px 0 6px}
+.game-shell .action-hotbar[data-theme=rootstone] .hotbar-commands:has(>button:nth-child(3))>button{width:44px;min-width:44px;height:44px;min-height:44px;box-sizing:border-box}
+.game-shell .action-hotbar[data-theme=rootstone] .hotbar-commands:has(>button:nth-child(3))>.end-turn{grid-column:1 / -1;width:92px;min-width:92px}

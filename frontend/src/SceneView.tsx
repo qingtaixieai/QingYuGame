@@ -1,4 +1,5 @@
 import {QyButton} from './components/QyButton';
+import {lootInteraction} from './shared/lootInteraction';
 import {createActionFeedback} from './components/ActionFeedback';
 import {productionProgress} from './shared/actionProgress';
 import type {ActionResult,ChestView} from './shared/protocol';
@@ -134,7 +135,7 @@ export function SceneView(props:Props){
   },[doors,objects,loot,residents,service,map?.level]);
   const interactionById=useMemo(()=>new Map(interactions.map(item=>[item.id,item])),[interactions]);
   const cellComponents=selected?interactions.filter(item=>same(item.cell,selected)):[];
-  const chosenComponent=cellComponents.find(item=>item.id===componentId);
+  const chosenComponent=cellComponents.find(item=>item.id===componentId)??cellComponents[0];
   const selectedDoor=doors.find(door=>selected&&same(door.cell,selected)&&(!chosenComponent||chosenComponent.id===door.id));
   const artCells=useMemo(()=>sceneArtCells(cells,map?.level,doors,map?.name,map?.blockedEdges,entry??undefined,authored),[cells,map,doors,entry,authored]);
   const shownTerrain=useMemo(()=>new Map(artCells.map(c=>[cellKey(c),c.terrain])),[artCells]);
@@ -321,13 +322,14 @@ export function SceneView(props:Props){
   const serviceAction=showRoomService&&service==='inn'?restAction
     :showRoomService&&service==='shop'?<QyButton disabled={!ready||!keeper} onClick={onShop}>商店交易</QyButton>:null;
   const focusedObject=ownObjects.find(object=>object.id===chosenComponent?.id);
-  const focusedLoot=ownLoot.find(item=>item.id===chosenComponent?.id);
+  const focusedLoot=loot.find(item=>item.id===chosenComponent?.id)??(cellComponents.length===1?loot.find(item=>item.id===cellComponents[0]?.id):undefined);
+  const lootState=focusedLoot?lootInteraction(focusedLoot,{connected,busy:busy||moving||!!props.closingBattle,sameCell:focusedLoot.battleQ===position.q&&focusedLoot.battleR===position.r,alive,clock,me,viewerId:props.chestViews?.[focusedLoot.id]?.viewerId,battle:false,myTurn:false,points:0}):null;
   const focusedAction=focusedObject
     ? <QyButton disabled={!ready||(focusedObject.kind==="resource"&&!!gatheringBlock(focusedObject))} onClick={()=>{
         if(focusedObject.kind==='facility')onFacility(focusedObject);
         else void action('/production/start',{kind:'gather',objectId:focusedObject.id});
       }}>{focusedObject.kind==='facility'?'制作':gatheringBlock(focusedObject)??'采集'}</QyButton>
-    : focusedLoot?<QyButton disabled={!ready} onClick={()=>onLoot(focusedLoot.id)}>{focusedLoot.kind==='chest'?'打开货箱':'查看遗留物'}</QyButton>:null;
+    : focusedLoot?<QyButton disabled={!lootState?.canOpen} onClick={()=>onLoot(focusedLoot.id)}>{focusedLoot.kind==='chest'?'打开货箱':'查看遗留物'}</QyButton>:null;
   const primary=resting?<QyButton disabled={lifeBusy} onClick={onCancelRest}>取消休整</QyButton>
     :moving?stopAction
     :selectedDoor?enterAction:focusedAction||serviceAction||enterAction;
@@ -371,7 +373,7 @@ export function SceneView(props:Props){
     ...ownObjects.filter(o=>o.id!==focusedObject?.id).map(o=>o.kind==='facility'
       ?<QyButton  key={o.id} disabled={!ready} onClick={()=>onFacility(o)}>{o.name}制作</QyButton>
       :<QyButton  key={o.id} disabled={!ready||!!gatheringBlock(o)} onClick={()=>void action('/production/start',{kind:'gather',objectId:o.id})}>{gatheringBlock(o)??`采集${o.name}`}</QyButton>),
-    ...ownLoot.filter(o=>o.id!==focusedLoot?.id).map(o=><QyButton  key={o.id} disabled={!ready} onClick={()=>onLoot(o.id)}>查看{o.name}</QyButton>),
+    ...ownLoot.filter(o=>o.id!==focusedLoot?.id).map(o=>{const state=lootInteraction(o,{connected,busy:busy||moving||!!props.closingBattle,sameCell:true,alive,clock,me,viewerId:props.chestViews?.[o.id]?.viewerId,battle:false,myTurn:false,points:0});return <QyButton key={o.id} disabled={!state.canOpen} title={state.hint} onClick={()=>onLoot(o.id)}>查看{o.name}</QyButton>;}),
     ...residents.filter(p=>selected&&same(p,selected)&&p.id!==me&&p.life==='alive'&&distance(p,position)===1)
       .map(p=><QyButton  key={'trade:'+p.id} onClick={()=>props.onTrade(p.id)}>与{p.username}交接</QyButton>),
     ...residents.filter(p=>selected&&same(p,selected)&&p.id!==me&&p.life!=='dead').map(p=><QyButton  key={p.id} disabled={!ready}
@@ -473,11 +475,11 @@ export function SceneView(props:Props){
           }
           setExplorationTarget(entry.command==='quick-shot'?'attack':entry.command);
         }}
-        commands={explorationTarget&&<QyButton variant="secondary" onClick={cancelSelection}>取消选格</QyButton>}/></div></div>}
+        commands={<QyButton variant="secondary" aria-pressed={!explorationTarget} onClick={cancelSelection}>{explorationTarget?'取消选格':'查看 / 交互'}</QyButton>}/></div></div>}
     {!inBattle&&<MapChrome title={map?.name??'正在载入场景'} subtitle={map?.level===3?`${worldName} › ${map.name.split(' · ')[0]}`:worldName} zoom={Math.round(zoom*100)}
       onZoom={zoomBy} onFit={fit} onLocate={()=>locate(position)} onMessage={onMessage} toolsClass="scene-tools"/>}
     {error&&<div className="scene-error" role="alert">{error}<QyButton onClick={()=>setReload(v=>v+1)}>重试</QyButton></div>}
-    {map&&!inBattle&&<PlaceActions title={targetName} subtitle={status} primary={primary} progress={<>
+    {map&&!inBattle&&<PlaceActions title={targetName} subtitle={lootState?.hint??status} primary={primary} progress={<>
       {progress&&selected&&same(selected,progress.cell)&&
         (progress.personal?(!chosenComponent||chosenComponent.kind==='service'):componentId===progress.targetId||!componentId&&cellComponents.length<=1)&&
         <ActionProgressCard action={progress} clock={clock} disabled={busy||!connected} onStop={()=>void action('/production/cancel')}/>}
@@ -486,7 +488,7 @@ export function SceneView(props:Props){
         {props.chestRestocks?.[focusedLoot.id]?` · ${props.chestRestocks[focusedLoot.id]>clock?`补货剩 ${Math.ceil((props.chestRestocks[focusedLoot.id]-clock)/1000)} 秒`:'补货已就绪，等待关闭货箱'}`:''}
       </p>}
     </>} secondary={<>{secondary}<span ref={props.onSocialHost}/></>}
-      choices={<PlaceComponents items={cellComponents} selected={componentId} onSelect={id=>{if(id!==componentId){setPreview([]);setComponentId(id);}}}/>}
+      choices={<PlaceComponents items={cellComponents} selected={chosenComponent?.id} onSelect={id=>{if(id!==componentId){setPreview([]);setComponentId(id);}}}/>}
       onClose={selected?()=>{setSelected(null);setComponentId(null);}:undefined}>
       {service==='inn'&&showRoomService&&!resting&&<p>{keeper?'停下后可休整 · 5 铜币 · 10 秒':'掌柜暂时无法提供服务'}</p>}
       {selectedDoor&&map.level!==3&&!atDoor&&!closedDoor&&<p>到门口后可以进入。</p>}
