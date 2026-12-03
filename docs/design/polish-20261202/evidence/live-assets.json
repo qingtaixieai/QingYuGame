@@ -1,0 +1,31 @@
+{
+  "mode": "deploy",
+  "checks": [
+    {
+      "name": "health",
+      "status": "pass"
+    },
+    {
+      "name": "entry-assets",
+      "status": "pass",
+      "count": 2
+    },
+    {
+      "name": "/assets/game-CLUZJRvt.css",
+      "status": "pass",
+      "sha256": "3aea50d2aea93861c2923d028f2aea2f612ec5a43d03cfa64fb82eb83490e306",
+      "matches_local": true
+    },
+    {
+      "name": "/assets/game-U5ZcdFP3.js",
+      "status": "pass",
+      "sha256": "d4601dbb438bae92c710c580486daa0767212b685e78b665083f101462d2674f",
+      "matches_local": true
+    },
+    {
+      "name": "index-version",
+      "status": "pass"
+    }
+  ],
+  "note": "未运行写数据的联测、未部署。浏览器性能是桌面模拟采样，不代表手机真机。"
+}
