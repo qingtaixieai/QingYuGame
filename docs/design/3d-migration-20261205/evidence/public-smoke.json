@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "public desktop login loads without page exceptions",
+    "public landscape login renders",
+    "public manifest matches released build and all seven 3D entry dependencies return assets",
+    "public shared backend health is ok"
+  ],
+  "errors": [],
+  "buildId": "mxarzh1d",
+  "authenticatedProductionGame": false,
+  "physicalPhone": false
+}

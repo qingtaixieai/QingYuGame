@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "3D surface preserves absolute map layout and CSS canvas dimensions",
+    "real authenticated world rendered with Three",
+    "real pointer click selects a grid through 3D ground picking",
+    "world to town via existing backend scene entry",
+    "production hotbar Move and real mouse select reaches authoritative adjacent cell"
+  ],
+  "errors": [],
+  "physicalPhone": false
+}

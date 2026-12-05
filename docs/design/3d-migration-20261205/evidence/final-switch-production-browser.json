@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "actual modal cancellation ignores late module completion",
+    "tree loads 3D and same authenticated inventory and unsent chat draft survive reload",
+    "tree returns to shared 2D session with chat view and draft retained",
+    "WebGL2 preflight failure keeps existing 2D game intact",
+    "production manifest failure reports error without navigation",
+    "mixed build manifest is rejected before loading assets",
+    "single tree and visible topbar on landscape; collapse control removed"
+  ],
+  "errors": [],
+  "physicalPhone": false,
+  "scope": "production Vite preview and real manifest prefetch; session/inventory/cancel/landscape only; scene/battle/multiplayer not yet covered"
+}
