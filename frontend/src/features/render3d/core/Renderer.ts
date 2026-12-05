@@ -1,3 +1,4 @@
+import { cameraBounds } from '../camera/projection';
 import { animatedPropIds, gatherProp } from '../contracts/animatedProps';
 import { terrainColor } from '../assets/terrainPalette';
 import { Scene, Color, WebGLRenderer, OrthographicCamera, HemisphereLight, DirectionalLight, Group, InstancedMesh, CylinderGeometry, Matrix4, Mesh, MeshBasicMaterial, Vector3, Line, BufferGeometry, LineBasicMaterial, ACESFilmicToneMapping, Ray, Box3, type Material } from 'three';
@@ -136,6 +137,7 @@ export class Renderer3D {
     }
     private contextLost = (e: Event) => { e.preventDefault(); this.suspended = true; this.host.dataset.context = 'lost'; };
     private changed = () => {
+        this.updateProjection();
         this.onZoom?.(Math.round(this.camera.zoom * 100));
         if (import.meta.env.DEV)
             this.host.dataset.cameraPose = JSON.stringify({ target: this.controls.target.toArray(), position: this.camera.position.toArray(), zoom: this.camera.zoom });
@@ -152,15 +154,14 @@ export class Renderer3D {
         const w = this.host.clientWidth, h = this.host.clientHeight;
         if (!w || !h)
             return;
-        const half = 12, local = this.frame?.layout === 'local', compact = h < 600 && w > h;
-        this.camera.left = -half * w / h;
-        this.camera.right = half * w / h;
-        this.camera.top = half * (local ? (compact ? .6 : .8) : 1);
-        this.camera.bottom = -half * (local ? (compact ? 1.4 : 1.2) : 1);
-        this.camera.updateProjectionMatrix();
+        this.updateProjection();
         this.renderer.setSize(w, h, false);
         this.captionSizes = new WeakMap();
     };
+    private updateProjection() {
+        Object.assign(this.camera, cameraBounds(this.host.clientWidth, this.host.clientHeight, this.frame?.layout === 'local', this.camera.zoom));
+        this.camera.updateProjectionMatrix();
+    }
     setView(view: View3D) {
         const signature = JSON.stringify([this.frame?.id, this.frame?.layout, view]);
         if (signature === this.viewKey)
@@ -180,11 +181,11 @@ export class Renderer3D {
                 this.camera.zoom = remembered.zoom;
             }
         }
-        this.camera.updateProjectionMatrix();
+        this.updateProjection();
         this.controls.update();
         this.changed();
     }
-    zoom(factor: number) { this.camera.zoom = Math.max(.35, Math.min(6, this.camera.zoom * factor)); this.camera.updateProjectionMatrix(); this.changed(); }
+    zoom(factor: number) { this.camera.zoom = Math.max(.35, Math.min(6, this.camera.zoom * factor)); this.updateProjection(); this.changed(); }
     focusCell() { return this.frame ? groundToHex({ x: this.controls.target.x, z: this.controls.target.z }, this.frame.layout) : { q: 0, r: 0 }; }
     setCanHover(predicate: ((h: Hex) => boolean) | undefined) { this.canHover = predicate; }
     locate(h: Hex) {
@@ -205,7 +206,7 @@ export class Renderer3D {
         this.controls.target.copy(target);
         const aspect = Math.max(.1, this.host.clientWidth / Math.max(1, this.host.clientHeight));
         this.camera.zoom = Math.max(.35, Math.min(4, Math.min(24 * aspect / (maxX - minX + 6), 17 / (maxZ - minZ + 6))));
-        this.camera.updateProjectionMatrix();
+        this.updateProjection();
         this.controls.update();
     }
     private hit = (event: PointerEvent) => {

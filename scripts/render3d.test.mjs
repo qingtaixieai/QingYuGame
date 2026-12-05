@@ -68,3 +68,15 @@ test('per-scene camera memory restores values without leaking mutable references
  memory.save('inn',{position:[4,5,6],target:[1,0,1],zoom:2});memory.get('town');memory.save('world',state);
  assert.equal(memory.get('inn'),undefined);assert.equal(memory.get('town').zoom,1.5);
 });
+
+
+test('local camera keeps located actor above HUD at every zoom and viewport',async()=>{
+ const {cameraBounds}=await import('../frontend/src/features/render3d/camera/projection.ts');
+ for(const [width,height] of [[1280,800],[844,390]])for(const zoom of [.35,1,3,6]){
+  const bounds=cameraBounds(width,height,true,zoom),camera=new OrthographicCamera(bounds.left,bounds.right,bounds.top,bounds.bottom,.1,500);
+  camera.position.set(12,20,20);camera.lookAt(0,0,0);camera.zoom=zoom;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  const p=new Vector3(0,0,0).project(camera),expected=height<600?.4:.2;
+  assert.ok(Math.abs(p.y-expected)<1e-8,`located actor NDC ${p.y} at zoom ${zoom}`);
+  assert.ok(Math.abs(p.x)<1e-8);
+ }
+});
