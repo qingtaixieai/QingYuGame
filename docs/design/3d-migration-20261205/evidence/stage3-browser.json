@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "3D surface preserves absolute map layout and CSS canvas dimensions",
+    "real authenticated world rendered with Three",
+    "real pointer click selects a grid through 3D ground picking",
+    "right drag changes 3D view",
+    "world to town via existing backend scene entry",
+    "hotbar Move then pointer click executes authoritative exploration movement",
+    "two same-cell component pins independently select the correct existing place action",
+    "same scene canvas retained during actual battle",
+    "landscape 844x390 actual battle captured",
+    "town route and door into interior via existing actions",
+    "interior returns to the original town",
+    "default 2D entry remains usable"
+  ],
+  "errors": [],
+  "physicalPhone": false
+}

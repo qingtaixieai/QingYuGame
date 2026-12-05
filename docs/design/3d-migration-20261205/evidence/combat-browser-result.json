@@ -1,0 +1,35 @@
+{
+  "checks": [
+    "3D surface preserves absolute map layout and CSS canvas dimensions",
+    "real authenticated world rendered with Three",
+    "real pointer click selects a grid through 3D ground picking",
+    "right drag changes 3D view",
+    "world to town via existing backend scene entry",
+    "same scene canvas retained during actual battle",
+    "real battle fireball chant consumes 2 AP",
+    "real spell lands, damage appears only after visible impact, spellTarget HP decreases",
+    "observed impact-to-number timeline >=700ms from first falling frame",
+    "retreat ring in same 3D battle and landscape HUD"
+  ],
+  "errors": [],
+  "vfx": [
+    {
+      "at": 4117.5,
+      "phase": "idle",
+      "count": 0
+    },
+    {
+      "at": 4121.5,
+      "phase": "falling",
+      "count": 0
+    },
+    {
+      "at": 4884,
+      "phase": "impact",
+      "count": 1
+    }
+  ],
+  "renderer": "three",
+  "webgl2": true,
+  "physicalPhone": false
+}

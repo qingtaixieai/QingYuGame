@@ -1,0 +1,6 @@
+.forest-loading{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:20px;background:#f5f0ddeF;color:#304d3c}
+.forest-loading h2{font-size:18px;margin:0}.forest-loading canvas{display:block;width:min(896px,94vw);height:auto;image-rendering:pixelated;cursor:pointer}.forest-loading p{font-size:14px;max-width:560px;text-align:center;margin:0}.forest-loading>div{display:flex;gap:12px}.forest-loading button{min-height:44px;min-width:100px}
+@media(max-height:500px){.forest-loading{gap:12px}.forest-loading canvas{width:min(672px,90vw)}.forest-loading h2{font-size:16px}}
+
+.game-shell .renderer-switch{position:absolute;display:grid;z-index:60;left:calc(3px + env(safe-area-inset-left));top:3px;width:44px;height:44px}.game-shell .topbar{padding-left:calc(56px + env(safe-area-inset-left))}
+.game-shell .renderer-switch{background:#476e58;color:#f2edd0;border:1px solid #a5b58d;border-radius:8px 3px;transition:transform .15s,filter .15s}.game-shell .renderer-switch:hover{filter:brightness(1.1)}.game-shell .renderer-switch:active{transform:scale(.95) translateY(2px);filter:brightness(.85);transition-duration:.05s}

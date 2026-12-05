@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "3D character portrait renders through shared preview queue",
+    "visible codex cards load matching 3D model thumbnails at both sizes"
+  ],
+  "errors": [],
+  "physicalPhone": false
+}

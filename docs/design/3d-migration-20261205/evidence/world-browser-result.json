@@ -1,0 +1,26 @@
+{
+  "checks": [
+    "two real accounts boarded using shared backend ferry action",
+    "rendered boat has more than 15 distinct interpolated positions over 8 seconds"
+  ],
+  "errors": [],
+  "traceSummary": {
+    "targetIdentified": true,
+    "tasks": 2638,
+    "over50ms": 1,
+    "maxTaskMs": 60.465
+  },
+  "frameTime": {
+    "p50": 20.200000000000728,
+    "p95": 40.400000000001455,
+    "p99": 62,
+    "frames": 324
+  },
+  "distinctPositions": 161,
+  "renderer": "Edge headless; see actual WebGL driver in gpu",
+  "gpu": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  "physicalPhone": false
+}

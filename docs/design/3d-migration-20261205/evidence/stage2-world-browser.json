@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "two real accounts boarded using shared backend ferry action",
+    "rendered boat has more than 15 distinct interpolated positions over 8 seconds"
+  ],
+  "errors": [],
+  "frameTime": {
+    "p50": 8.300000000000182,
+    "p95": 8.5,
+    "p99": 8.800000000000182,
+    "frames": 951
+  },
+  "distinctPositions": 587,
+  "renderer": "Edge headless SwiftShader",
+  "physicalPhone": false
+}

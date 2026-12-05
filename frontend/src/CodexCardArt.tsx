@@ -1,3 +1,5 @@
+import {ModelPreview} from './features/render3d/previews/ModelPreview';
+import {is3D} from './features/render3d/core/mode';
 import {useEffect,useState} from 'react';
 import {Application,Graphics,Rectangle} from 'pixi.js';
 import {LogOut} from 'lucide-react';
@@ -36,7 +38,7 @@ export function useCodexPictures(kind:string,ids:string[],world:boolean,worldTil
   const [failed,setFailed]=useState(false);
   useEffect(()=>{
     setFailed(false);
-    if(kind==='items'||kind==='recipes')return;
+    if(is3D()||kind==='items'||kind==='recipes')return;
     const list=JSON.parse(signature) as typeof samples;
     let disposed=false;
     const keyFor=(id:string,variant:number)=>`${kind}:${world}:${id}:${variant}`;
@@ -74,6 +76,7 @@ export function useCodexPictures(kind:string,ids:string[],world:boolean,worldTil
 }
 
 export function CodexCardArt({id,kind,picture,failed}:{id:string;kind:string;picture?:string;failed:boolean}){
+  if(is3D()&&!(kind==='components'&&id==='leave'))return <ModelPreview className="codex-preview" spec={{kind,code:id}}/>;
   if(kind==='items'||kind==='recipes')return <span className="codex-item-icon"><ItemIcon code={id}/></span>;
   if(kind==='components'&&id==='leave')return <span className="codex-item-icon"><LogOut/></span>;
   if(picture)return <img src={picture} alt="" draggable={false}/>;

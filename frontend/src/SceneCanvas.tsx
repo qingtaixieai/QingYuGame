@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type RefObject} from 'react';
+import {useEffect,useRef,useState,lazy,Suspense,type RefObject} from 'react';
 import {Application,Container,Graphics,Text} from 'pixi.js';
 import 'pixi.js/unsafe-eval';
 import {hexPath,HEX_SCENE} from './mapPaint';
@@ -9,6 +9,10 @@ import {METEOR_FALL_MS} from './features/battle/vfx/meteor';
 import type {CombatNumber} from './features/battle/vfx/combatNumbers';
 import {exitRingOffset} from './features/battle/vfx/exitRing';
 import {cellKey,selectSceneCell,type CellSelection} from './sceneSelection';
+import {is3D} from './features/render3d/core/mode';
+const SceneSurface3D=lazy(()=>import('./features/render3d/SceneSurface3D').then(module=>({default:module.SceneSurface3D})));
+import type {RenderFrame} from './features/render3d/contracts/frame';
+import type {Renderer3D} from './features/render3d/core/Renderer';
 
 export const HEX_SIZE=36;
 export const scenePoint=({q,r}:Hex)=>({x:1.5*HEX_SIZE*q,y:Math.sqrt(3)*HEX_SIZE*(r+q/2)});
@@ -70,7 +74,20 @@ export function sceneActor(layer:Container,id:string,h:Hex){
 }
 export type DrawScene=(layer:Container)=>void;
 export type DrawSceneActivity=(layer:Container)=>((now:number)=>boolean)|undefined;
-export function SceneCanvas({host,camera,onCamera,onSelect,onHover,onCancelSelection,drawGround,drawActivity,drawHighlights,drawOverlay,className,label,entryPulse,meteors,exitRing,canSelect,selectionMode,selection,numbers,ringClosing}:{
+export function SceneCanvas(props:Parameters<typeof PixiSceneCanvas>[0]&{renderFrame?:RenderFrame;onRenderReady?:(renderer:Renderer3D|null)=>void;onRenderZoom?:(zoom:number)=>void}){
+ if(!is3D())return <PixiSceneCanvas {...props}/>;
+ if(!props.renderFrame)return <div className={props.className} role="alert">此场景尚未接入3D视图，请使用2D兼容入口。</div>;
+ const frame={...props.renderFrame,ranges:props.selection?.cells??props.renderFrame.ranges,interactions:props.selectionMode==='inspect'?props.renderFrame.interactions:[],effects:{meteors:props.meteors,numbers:props.numbers,exitRing:props.exitRing,ringClosing:props.ringClosing,entryPulse:props.entryPulse}};
+ return <Suspense fallback={<div className={props.className} role="status">正在加载3D场景…</div>}>
+  <SceneSurface3D host={props.host} frame={frame} view={{...props.camera,span:24*36}} className={props.className} label={props.label} onReady={props.onRenderReady} onZoom={props.onRenderZoom}
+   canHover={props.selection?.contains??props.canSelect} onHover={props.onHover} onCancel={props.selection?.onCancel??props.onCancelSelection} onSelect={(h,id)=>{
+    if(selectSceneCell(props.selection,h))return;
+    const pin=frame.interactions?.find(item=>item.id===id),point=pin?scenePoint(pin.cell):undefined;
+    props.onSelect(h,point&&pin?{x:point.x+pin.offset.x,y:point.y+pin.offset.y}:undefined);
+   }}/>
+ </Suspense>;
+}
+function PixiSceneCanvas({host,camera,onCamera,onSelect,onHover,onCancelSelection,drawGround,drawActivity,drawHighlights,drawOverlay,className,label,entryPulse,meteors,exitRing,canSelect,selectionMode,selection,numbers,ringClosing}:{
   host:RefObject<HTMLDivElement|null>;camera:Camera;onCamera:(camera:Camera)=>void;onSelect:(h:Hex,point?:{x:number;y:number})=>void;
   onHover?:(h:Hex|null)=>void;drawGround:DrawScene;drawActivity?:DrawSceneActivity;drawHighlights?:DrawScene;drawOverlay:DrawScene;
   className:string;label:string;entryPulse?:{id:string;cell:Hex};

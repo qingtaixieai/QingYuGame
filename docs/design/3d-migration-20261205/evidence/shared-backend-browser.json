@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "two authenticated clients use different renderers with one backend",
+    "2D and 3D players coexist in the same authoritative town and player snapshot",
+    "scene coordinate and instance survive renderer switch",
+    "2D attacker and 3D target enter one battle on the same town canvas",
+    "battle identity position and HP survive renderer switch"
+  ],
+  "errors": [],
+  "physicalPhone": false,
+  "fixture": "dedicated clone only; NPCs temporarily soul then restored; no NPC/AI behavior verification"
+}

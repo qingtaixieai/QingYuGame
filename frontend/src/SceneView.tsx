@@ -1,7 +1,7 @@
 import {QyButton} from './components/QyButton';
 import {lootInteraction} from './shared/lootInteraction';
 import {createActionFeedback} from './components/ActionFeedback';
-import {productionProgress} from './shared/actionProgress';
+import {productionProgress,actionProgress} from './shared/actionProgress';
 import type {ActionResult,ChestView} from './shared/protocol';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Container,Graphics} from 'pixi.js';
@@ -21,6 +21,10 @@ import {drawEmoteBubble} from './emotes';
 import {drawSceneScenery,localMarker,localRoute,localTerrain,type LocalCell} from './localSceneArt';
 import {drawDistrictBuilding,drawDistrictGround,drawWhiteStoneTown,loadWhiteStoneAtlas} from './districtArt';
 import {sceneArtCells} from './sceneArtLayout';
+import type {RenderFrame,RenderAnnotation} from './features/render3d/contracts/frame';
+import {sceneProps} from './features/render3d/scenes/sceneProps';
+import {is3D} from './features/render3d/core/mode';
+import type {Renderer3D} from './features/render3d/core/Renderer';
 import {scenePath,sceneSides} from './sceneGeometry';
 import type {BlockedEdge,Emote,Hex,LootContainer,Player,SceneEffect,Weapon,BattleEvent,BattleExitCell} from './types';
 import type {ProductionState,SceneObject} from './ProductionPanel';
@@ -46,6 +50,12 @@ const distance=(a:Hex,b:Hex)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.
 const shortName=(name:string)=>name.split(' · ').at(-1)??name;
 const isWhiteStoneSample=(map:SceneMap|null)=>map?.level===2&&map.generationVersion===4&&map.owner.q===7&&map.owner.r===-5;
 function openingView(map:SceneMap,position:Hex,doors:SceneDoor[]){
+  if(is3D()){
+    if(map.level===3){const points=map.cells.filter(c=>c.walkable).map(scenePoint);return {center:points.length?{x:(Math.min(...points.map(p=>p.x))+Math.max(...points.map(p=>p.x)))/2,y:(Math.min(...points.map(p=>p.y))+Math.max(...points.map(p=>p.y)))/2}:scenePoint(position),zoom:window.matchMedia('(max-height:600px) and (orientation:landscape)').matches?1.3:1.15};}
+    const nearest=doors.reduce<SceneDoor|undefined>((best,door)=>!best||distance(door.cell,position)<distance(best.cell,position)?door:best,undefined);
+    if(nearest){const a=scenePoint(position),b=scenePoint(nearest.cell),span=Math.hypot(b.x-a.x,b.y-a.y)/36;return {center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},zoom:Math.max(.65,Math.min(1.6,20/(span+8)))};}
+    return {center:scenePoint(position),zoom:1.5};
+  }
   const origin={q:0,r:0};
   const shortScreen=window.matchMedia('(max-height:600px) and (orientation:landscape)').matches;
   if(map.level===3){
@@ -104,6 +114,9 @@ export function SceneView(props:Props){
   const alive=residents.some(resident=>resident.id===me&&resident.life==='alive');
   const [center,setCenter]=useState(()=>scenePoint(position)),[zoom,setZoom]=useState(1);
   const host=useRef<HTMLDivElement>(null),pending=useRef(false);
+  const renderer3d=useRef<Renderer3D|null>(null);
+  const [rendererZoom,setRendererZoom]=useState<number|null>(null);
+  const renderReady=useCallback((renderer:Renderer3D|null)=>{renderer3d.current=renderer;},[]);
   const latest=useRef({position,doors,selected,onMessage});latest.current={position,doors,selected,onMessage};
   useEffect(()=>{
     const sceneId=position.sceneId;let cancelled=false;
@@ -341,9 +354,9 @@ export function SceneView(props:Props){
     :planning?'正在查找路线…'
     :planError|| (preview.length?`距${selectedDoor?'门口':'目标'} ${preview.length} 格`:selected&&!atCell&&!cell?.walkable&&!adjacentTarget?'这格无法通行':selected&&atCell?'已到达':'');
   const span=Math.max(580,(map?.radius??6)*130+80);
-  const zoomBy=useCallback((factor:number)=>setZoom(z=>Math.min(4,Math.max(.45,z*factor))),[]);
-  const fit=useCallback(()=>{setCenter({x:0,y:0});setZoom(.9);},[]);
-  const locate=useCallback((h:Hex)=>setCenter(scenePoint(h)),[]);
+  const zoomBy=useCallback((factor:number)=>{if(renderer3d.current){renderer3d.current.zoom(factor);return;}setZoom(z=>Math.min(4,Math.max(.45,z*factor)));},[]);
+  const fit=useCallback(()=>{if(renderer3d.current){renderer3d.current.fit();return;}setCenter({x:0,y:0});setZoom(.9);},[]);
+  const locate=useCallback((h:Hex)=>{if(renderer3d.current){renderer3d.current.locate(h);return;}setCenter(scenePoint(h));},[]);
   const sharedMap=useMemo<SceneBattleMap>(()=>({setControls:setCombat,locate,zoom:zoomBy,fit}),[locate,zoomBy,fit]);
   const combatDraw=combat?.drawOverlay;
   const combatLoot=battleView?.loot,combatActors=battleView?.battle.actors;
@@ -434,9 +447,12 @@ export function SceneView(props:Props){
     ...(battleEvents??[]).flatMap(e=>e.kind==='meteor'&&e.q!=null&&e.r!=null&&effectClock.current-e.happenedAt<=1800?[{id:'battle:'+e.id,cell:{q:e.q,r:e.r}}]:[]),
   ],[props.sceneEffects,position.sceneId,battleEvents]);
   const entryPulse=battleView&&battleSelf?{id:battleView.battle.id,cell:battleSelf}:props.closingBattle;
+  const assembledProps=useMemo(()=>sceneProps({level:map?.level??2,cells:artCells,doors,objects,loot,interactions,entry:entry??undefined}),[map?.level,artCells,doors,objects,loot,interactions,entry]);
+  const annotations:RenderAnnotation[]=[...(!inBattle&&progress&&actionProgress(progress,clock)?.short?[{...progress,kind:'progress' as const,text:progress.kind}]:[]),...props.emotes.flatMap(e=>{const actor=(inBattle?combat?.renderFrame.actors:residents)?.find(p=>p.id===e.accountId);return actor?[{id:`emote:${e.accountId}:${e.startedAt}`,cell:actor,kind:'emote' as const,code:e.code,expiresAt:e.expiresAt}]:[];}),...(props.results??[]).filter(r=>r.actor===me&&r.sceneId===position.sceneId).map(r=>({id:r.id,cell:r.q!=null&&r.r!=null?{q:r.q,r:r.r}:position,kind:'result' as const,text:r.message,expiresAt:r.happenedAt+1800}))];
+  const renderFrame=useMemo<RenderFrame>(()=>({id:position.sceneId,layout:'local',level:map?.level??2,cells:artCells,blockedEdges:map?.blockedEdges,actors:combat?.renderFrame&&inBattle?combat.renderFrame.actors:residents.map(actor=>({...actor,name:actor.username,color:players.find(p=>p.id===actor.id)?.color??'#567d70',relation:actor.id===me?'ally':'neutral'})),props:assembledProps,selected:inBattle?combat?.renderFrame.selected:selected,route:inBattle?combat?.renderFrame.route:route,ranges:inBattle?combat?.renderFrame.ranges:explorationTarget==='move'?cells.filter(c=>c.walkable):[],danger:inBattle?combat?.renderFrame.danger:[]}),[position.sceneId,map,artCells,residents,players,me,assembledProps,selected,route,combat?.renderFrame,inBattle,explorationTarget,cells]);
   return <section className="scene-view" hidden={hidden} data-level={map?.level} data-scene-id={position.sceneId}
     aria-label={map?.level===3?'室内地图':'城镇及野外地图'}>
-    <SceneCanvas host={host} camera={{center,zoom,span}} onCamera={next=>{setCenter(next.center);setZoom(next.zoom);}}
+    <SceneCanvas renderFrame={{...renderFrame,battle:inBattle,annotations,interactions,activeComponent:componentId}} onRenderReady={renderReady} onRenderZoom={setRendererZoom} host={host} camera={{center,zoom,span}} onCamera={next=>{setCenter(next.center);setZoom(next.zoom);}}
       className="scene-board" entryPulse={entryPulse} meteors={meteors} exitRing={battleView?.battle.exitCells??props.closingBattle?.exitCells} ringClosing={!!props.closingBattle} label={inBattle?'六边形战场':'场景六边格'} drawGround={ground} drawOverlay={inBattle&&combat?combatOverlay:overlay}
       drawActivity={drawActivity} drawHighlights={inBattle?combat?.drawHighlights:undefined} selection={selection}
       selectionMode={inBattle?combat?.selectionMode:explorationTarget??"inspect"} onCancelSelection={explorationTarget==='move'?cancelSelection:undefined}
@@ -460,7 +476,7 @@ export function SceneView(props:Props){
       <div className={'exploration-controls '+(props.explorationCollapsed?'folded':'')}>
         <button className="exploration-toggle" aria-label={props.explorationCollapsed?'展开探索栏':'收起探索栏'} aria-controls="exploration-tools" aria-expanded={!props.explorationCollapsed} onClick={()=>{setExplorationTarget(null);props.onToggleExploration();}}>{props.explorationCollapsed?'▴':'▾'}</button>
         <div id="exploration-tools" hidden={props.explorationCollapsed}>
-      <Hotbar exploration character={residents.find(p=>p.id===me)?{name:residents.find(p=>p.id===me)!.username,hp:residents.find(p=>p.id===me)!.hp,maxHp:residents.find(p=>p.id===me)!.maxHp}:undefined} signature={JSON.stringify([hotbarRevision,fireballPreparation,position.sceneId])} connected={connected}
+      <Hotbar exploration portrait={renderFrame.actors.find(a=>a.id===me)} character={residents.find(p=>p.id===me)?{name:residents.find(p=>p.id===me)!.username,hp:residents.find(p=>p.id===me)!.hp,maxHp:residents.find(p=>p.id===me)!.maxHp}:undefined} signature={JSON.stringify([hotbarRevision,fireballPreparation,position.sceneId])} connected={connected}
         busy={busy||moving} mode={explorationTarget??'inspect'} points={null} armor={0} onMessage={onMessage}
         onEdit={()=>setExplorationTarget(null)} onAction={entry=>{
           if(entry.command==='equipment'){cancelSelection();onEquipment();return;}
@@ -476,7 +492,7 @@ export function SceneView(props:Props){
           setExplorationTarget(entry.command==='quick-shot'?'attack':entry.command);
         }}
         commands={<QyButton variant="secondary" aria-pressed={!explorationTarget} onClick={cancelSelection}>{explorationTarget?'取消选格':'查看 / 交互'}</QyButton>}/></div></div>}
-    {!inBattle&&<MapChrome title={map?.name??'正在载入场景'} subtitle={map?.level===3?`${worldName} › ${map.name.split(' · ')[0]}`:worldName} zoom={Math.round(zoom*100)}
+    {!inBattle&&<MapChrome title={map?.name??'正在载入场景'} subtitle={map?.level===3?`${worldName} › ${map.name.split(' · ')[0]}`:worldName} zoom={rendererZoom??Math.round(zoom*100)}
       onZoom={zoomBy} onFit={fit} onLocate={()=>locate(position)} onMessage={onMessage} toolsClass="scene-tools"/>}
     {error&&<div className="scene-error" role="alert">{error}<QyButton onClick={()=>setReload(v=>v+1)}>重试</QyButton></div>}
     {map&&!inBattle&&<PlaceActions title={targetName} subtitle={lootState?.hint??status} primary={primary} progress={<>

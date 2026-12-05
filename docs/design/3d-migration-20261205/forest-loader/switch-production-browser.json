@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "actual modal cancellation ignores late module completion",
+    "tree loads 3D and same authenticated inventory survives reload",
+    "tree returns to shared 2D session",
+    "separate collapse control leaves tree accessible on landscape"
+  ],
+  "errors": [],
+  "physicalPhone": false,
+  "scope": "production Vite preview and real manifest prefetch; session/inventory/cancel/landscape only; scene/battle/multiplayer not yet covered"
+}

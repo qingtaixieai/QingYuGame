@@ -1,3 +1,5 @@
+import type {RenderActor} from './features/render3d/contracts/frame';
+import {ModelPreview} from './features/render3d/previews/ModelPreview';
 import {useEffect,useRef,useState} from 'react';
 import {LockKeyhole,Unlock,Settings2,Check,X,Plus,LoaderCircle,RefreshCw,ChevronDown,ChevronUp} from 'lucide-react';
 import type {ReactNode} from 'react';
@@ -16,7 +18,7 @@ const pages=[['common','通用'],['weapon','武器'],['item','道具'],['skill',
 const icons:Record<string,number>={'skill:fireball':4,'quick-shot':9,aim:6,'aimed-shot':9,potion:7,antidote:12,'throw-stone':13,'skill:interrupt':15,move:0,attack:1,guard:2,equipment:8,rescue:10,withdraw:11,bandage:3};
 function PixelActionIcon({icon}:{icon:string}){const index=icons[icon]??5;return <span aria-hidden="true" className="hud-pixel-icon" style={{backgroundPosition:`${(index%4)*100/3}% ${Math.floor(index/4)*100/3}%`}}/>;}
 
-export function Hotbar({exploration,signature,connected,busy,mode,points,armor,character,commands,onAction,onMessage,onEdit}:{exploration?:boolean;signature:string;connected:boolean;busy:boolean;mode:string;points:number|null;armor:number;character?:{name:string;hp:number;maxHp:number};commands:ReactNode;onAction:(action:Action)=>void;onMessage:(message:string)=>void;onEdit:()=>void}){
+export function Hotbar({exploration,signature,connected,busy,mode,points,armor,character,portrait,commands,onAction,onMessage,onEdit}:{exploration?:boolean;signature:string;connected:boolean;busy:boolean;mode:string;points:number|null;armor:number;character?:{name:string;hp:number;maxHp:number};portrait?:RenderActor;commands:ReactNode;onAction:(action:Action)=>void;onMessage:(message:string)=>void;onEdit:()=>void}){
  const [data,setData]=useState<Layout|null>(null),[page,setPage]=useState('common'),[editing,setEditing]=useState(false),[selected,setSelected]=useState<number|null>(null),[saving,setSaving]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState(0),[adding,setAdding]=useState(false);
  const [hovered,setHovered]=useState<Action|null>(null),[collapsed,setCollapsed]=useState(false);
  const slotRow=useRef<HTMLDivElement>(null),[rowWidth,setRowWidth]=useState(0);
@@ -39,7 +41,7 @@ export function Hotbar({exploration,signature,connected,busy,mode,points,armor,c
  return <div data-theme="rootstone" data-collapsed={collapsed&&!exploration} onPointerDownCapture={e=>{const button=(e.target as Element).closest('button');if(button&&!button.disabled&&!button.classList.contains('qy-button')&&button.getAttribute('aria-disabled')!=='true')playButtonPress();}} className={'action-hotbar qy-rootstone '+(exploration?'exploration-hotbar':'battle-hotbar')} aria-label={exploration?"探索操作栏":"战斗操作栏"}>
   <RootstoneFrame/>
   {!exploration&&<button className="hud-collapse" aria-label={collapsed?'展开战斗栏':'收起战斗栏'} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}>{collapsed?<ChevronUp/>:<ChevronDown/>}</button>}
-  <div className="hud-character"><div className="hud-portrait" aria-hidden="true"><img src="/assets/ui/rootstone/segments/portrait.png" alt=""/></div><div className="hud-vitals"><strong>{character?.name??(exploration?'探索':'战斗')}</strong>{character&&<><span>生命 {character.hp}/{character.maxHp}</span><meter min={0} max={Math.max(1,character.maxHp)} value={character.hp} aria-label="生命值"/></>}</div>
+  <div className="hud-character"><div className="hud-portrait" aria-hidden="true">{portrait?<ModelPreview spec={{kind:'actor',code:portrait.id,actor:portrait}} fallback={<img src="/assets/ui/rootstone/segments/portrait.png" alt=""/>}/>:<img src="/assets/ui/rootstone/segments/portrait.png" alt=""/>}</div><div className="hud-vitals"><strong>{character?.name??(exploration?'探索':'战斗')}</strong>{character&&<><span>生命 {character.hp}/{character.maxHp}</span><meter min={0} max={Math.max(1,character.maxHp)} value={character.hp} aria-label="生命值"/></>}</div>
   {!exploration&&<div className="hotbar-resources"><strong>{points??'—'}</strong><span>行动点</span><div className="hotbar-pips">{Array.from({length:6},(_,i)=><i key={i} className={points!=null&&i<points?'available':''}/>)}</div>{armor>0&&<small>护甲 +{armor}</small>}</div>}</div>
   <div className="action-hotbar-main">
    <div className="action-hotbar-heading"><div role="tablist" aria-label="动作来源">{pages.map(([id,name])=><button key={id} role="tab" aria-selected={page===id} aria-controls="action-slot-page" id={'action-tab-'+id} onClick={()=>setPage(id)}><span className="hud-tab-label">{name}</span></button>)}</div><button className="hotbar-icon" aria-label={editing?'完成整理':'整理战斗栏'} title={editing?'完成整理':'整理战斗栏'} aria-pressed={editing} onClick={()=>{onEdit();setEditing(v=>!v);}}>{editing?<Check/>:<Settings2/>}</button></div>

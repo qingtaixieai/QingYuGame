@@ -1,3 +1,4 @@
+import {readDraft,saveDraft} from './chatDraft';
 import {QyTextarea} from '../../components/QyControls';
 import {QyButton} from '../../components/QyButton';
 import {useCallback,useEffect,useRef,useState} from 'react';
@@ -27,7 +28,8 @@ export function ChatPanel({me,status,players,revision,refresh,mode,onMode,peer,o
  </>;
 }
 function Conversation({me,status,revision,refresh,peer,name,onBack}:{me:Account;status:ChatStatus;revision:number;refresh:()=>Promise<void>;peer:string|null;name:string;onBack?:()=>void}){
- const [messages,setMessages]=useState<Message[]>([]),[more,setMore]=useState(false),[draft,setDraft]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[older,setOlder]=useState(false),[emotes,setEmotes]=useState(false),[images,setImages]=useState(false),[visible,setVisible]=useState(document.visibilityState==='visible');
+ const [messages,setMessages]=useState<Message[]>([]),[more,setMore]=useState(false),[draft,setDraftValue]=useState(()=>{try{return readDraft(sessionStorage,me.id,peer);}catch{return '';}}),[error,setError]=useState(''),[busy,setBusy]=useState(false),[older,setOlder]=useState(false),[emotes,setEmotes]=useState(false),[images,setImages]=useState(false),[visible,setVisible]=useState(document.visibilityState==='visible');
+ const setDraft=(value:string)=>{setDraftValue(value);try{saveDraft(sessionStorage,me.id,peer,value);}catch{}};
  const list=useRef<HTMLDivElement>(null),atBottom=useRef(true),readTo=useRef(0),loaded=useRef(false),mounted=useRef(true),request=useRef(0),imageInput=useRef<HTMLInputElement>(null);
  const query=peer?`?peer=${encodeURIComponent(peer)}`:'';
  const load=useCallback(async()=>{const id=++request.current;try{const page=await api<History>('/chat/messages'+query);if(!mounted.current||id!==request.current)return;setMessages(old=>{const byId=new Map(old.map(m=>[m.id,m]));page.messages.forEach(m=>byId.set(m.id,m));return [...byId.values()].sort((a,b)=>a.id-b.id);});if(!loaded.current){setMore(page.hasMore);loaded.current=true;}}catch(e){if(mounted.current)setError((e as Error).message);}},[query]);

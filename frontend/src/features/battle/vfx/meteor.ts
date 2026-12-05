@@ -1,8 +1,9 @@
 import {Graphics} from 'pixi.js';
+import {METEOR_FALL_MS,METEOR_END_MS} from './timing';
+export {METEOR_FALL_MS} from './timing';
 
 // Original procedural pixel art. The origin is the impact point.
-export const METEOR_FALL_MS=760;
-const FALL=METEOR_FALL_MS,END=1440;
+const FALL=METEOR_FALL_MS,END=METEOR_END_MS;
 export function meteor(g:Graphics,x:number,y:number,top:number,age:number,reduced:boolean){
   if(age<0||age>=END)return false;
   const rect=(dx:number,dy:number,w:number,h:number,color:number,alpha=1)=>

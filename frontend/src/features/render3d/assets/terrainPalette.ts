@@ -1,0 +1,3 @@
+const colors: Record<string, string> = { grass: '#9db77c', plain: '#9eb781', forest: '#819d67', hill: '#98a87b', mountain: '#8d9989', ocean: '#63a7b5', river: '#7db5bc', beach: '#d2c493', bridge: '#ae9670', sand: '#ddcc9a', shallow: '#9ac8c4', deep: '#6daab5', water: '#6daab5', paving: '#b5ad95', road: '#c1ac85', dirt: '#b19b75', rock: '#9ba58f', floor: '#b9956b', wall: '#c4bda7', furniture: '#b89467' };
+Object.assign(colors, { street: '#c9b98a', plaza: '#d6c99e', floor: '#c2a97a', lobby: '#c2a97a', lounge: '#c2a97a', reception: '#c2a97a', rug: '#a07858', 'inn-counter': '#7a5c3c', building: '#c4bda7', bed: '#ad9274', shelf: '#a08668' });
+export function terrainColor(terrain: string, road = false) { return colors[road ? 'road' : terrain] ?? '#b3c28d'; }

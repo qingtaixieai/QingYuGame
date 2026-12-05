@@ -4,7 +4,8 @@ import type {ProductionState} from './shared/production';
 import type {ActionResult} from './shared/protocol';
 import type {LootContainer,BlockedEdge} from './types';
 import {bindMapGestures} from './mapGestures';
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, lazy, Suspense } from 'react';
+import {is3D} from './features/render3d/core/mode';
 import { Application, Container, Graphics, Text } from 'pixi.js';
 // Pixi's official non-eval polyfills keep WebGL rendering compatible with production CSP.
 import 'pixi.js/unsafe-eval';
@@ -20,7 +21,10 @@ const SIZE=25, SQRT3=Math.sqrt(3);
 export const position=(h:Hex)=>({x:SQRT3*SIZE*(h.q+h.r/2),y:1.5*SIZE*h.r});
 export type MapControls={zoom:(factor:number)=>void;fit:()=>void;locate:(h:Hex)=>void};
 type Props={carriedCorpses?:LootContainer[];production?:ProductionState|null;results?:ActionResult[];blockedEdges?:BlockedEdge[];loot:LootContainer[];deathMark:Hex|null;active:boolean;ferry:FerryState|null;world:World;battles:BattleSummary[];emotes:Emote[];resources:ResourceNode[];actions:WorldAction[];clockOffset:number;players:Player[];me:string;selected:Tile|null;route:Hex[];interactions:ArrangedInteraction[]; activeComponent:string|null; onSelect:(tile:Tile,componentId?:string)=>void;onZoom:(zoom:number)=>void;controls:React.RefObject<MapControls|null>};
-export const MapView=memo(function MapView(props:Props){
+export type MapViewProps=Props;
+const WorldMap3D=lazy(()=>import('./features/render3d/WorldMap3D'));
+export const MapView=memo(function MapView(props:Props){return is3D()?<Suspense fallback={<div className="map-canvas" role="status">正在加载3D地图…</div>}><WorldMap3D {...props}/></Suspense>:<PixiMapView {...props}/>;});
+const PixiMapView=memo(function PixiMapView(props:Props){
   const host=useRef<HTMLDivElement>(null), latest=useRef(props), application=useRef<Application|null>(null);
   latest.current=props;
   useEffect(()=>{if(application.current){if(props.active)application.current.ticker.start();else application.current.ticker.stop();}},[props.active]);

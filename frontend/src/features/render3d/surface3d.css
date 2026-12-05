@@ -1,0 +1,26 @@
+.render3d-surface{overflow:hidden;min-height:1px;outline-offset:-3px}
+.render3d-surface[hidden]{display:none!important}
+.render3d-surface>canvas{display:block;width:100%;height:100%;touch-action:none}
+.render3d-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.render3d-caption{position:absolute;left:0;top:0;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:bold 12px/1.2 'Microsoft YaHei',sans-serif;color:#f9f5dd;text-shadow:0 1px 2px #253b32,1px 0 #253b32,-1px 0 #253b32;will-change:transform}
+.render3d-caption[hidden]{display:none}
+.render3d-caption i{display:block;height:4px;width:42px;margin:4px auto 0;background:#394b42;border:1px solid #f2e6bd;border-radius:2px;overflow:hidden}
+.render3d-caption b{display:block;height:100%}
+.render3d-surface[data-context=lost]::after{content:'图形上下文暂时丢失，恢复中…';position:absolute;top:25%;left:20%;background:#f4efdb;padding:12px;color:#314d40}
+.render3d-annotation{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;color:#fff7d5;font:bold 12px/1.2 'Microsoft YaHei',sans-serif;text-shadow:0 1px 2px #304537}
+.render3d-annotation[hidden]{display:none}
+.render3d-annotation.progress{width:56px;height:6px;border:1px solid #f0e2b1;border-radius:3px;background:#334a3c;overflow:hidden;box-shadow:0 1px 2px #293e38}
+.render3d-annotation.progress b{height:100%;display:block;background:#e5c678}
+.render3d-annotation.emote{padding:5px;background:#fcf5dc;border:1px solid #70826b;border-radius:7px}
+.render3d-annotation.emote canvas{width:24px;height:24px;image-rendering:pixelated;display:block}
+.render3d-annotation.result{padding:4px 7px;background:#344f3ddb;border-radius:4px;max-width:210px;white-space:normal}
+.render3d-place{font-size:12px;color:#fff3ca}
+.render3d-pin{position:absolute;left:0;top:0;width:44px;height:44px;min-height:44px;padding:12px;border:0;background:radial-gradient(circle,#567c62 0 10px,#f4e7bb 11px 12px,transparent 13px);color:#fff7dc;font:bold 11px/20px sans-serif;pointer-events:auto;cursor:pointer;box-shadow:none;transition:scale .15s cubic-bezier(.2,.8,.2,1.2),filter .1s}
+.render3d-pin:hover{filter:brightness(1.15)}
+.render3d-pin:active{scale:.95;filter:brightness(.82);transition-duration:.05s}
+.render3d-pin[hidden]{display:none}
+.render3d-pin[aria-pressed=true]{background:radial-gradient(circle,#997c43 0 10px,#ffe6a3 11px 13px,transparent 14px)}
+.render3d-pin:focus-visible{outline:2px solid #ffdfa0;outline-offset:-8px;border-radius:50%}
+
+.render3d-combat-number{position:absolute;left:0;top:0;pointer-events:none;font:bold 19px/1.2 sans-serif;text-shadow:0 2px 2px #352d28,1px 0 #352d28;will-change:transform,opacity}
+.render3d-combat-number[hidden]{display:none}
