@@ -1,0 +1,15 @@
+{
+  "health": "ok",
+  "buildId": "mxbw4ac6",
+  "index": "matches local SHA256",
+  "assets": [
+    "assets/WorldMap3D-By7pp8vY.js",
+    "assets/game-DczltDiX.js",
+    "assets/game-CKXCiTUK.css",
+    "assets/SceneSurface3D-CqNjBHkq.js",
+    "assets/ActorModel-CyEWLubs.js",
+    "assets/SceneSurface3D-BcszGG7x.css",
+    "assets/PreviewQueue-Z5AuH1gf.js"
+  ],
+  "authenticatedProductionPlay": "not exercised; no production accounts created/reset"
+}
