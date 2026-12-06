@@ -268,7 +268,7 @@ export class ModelLibrary {
             this.part(g, '#765c3d', [.29, .55, .06], [0, .28, .53]);
             for (const x of [-.36, .36])
                 this.part(g, '#e9bf70', [.18, .22, .05], [x, .64, .53]);
-            this.part(g, '#afa38b', [.17, .34, .19], [.35, 1.3, -.2]);
+            this.part(g, '#afa38b', [.17, .34, .19], [.35, 1.3, -.2]).name='chimney';
         }
         else if (/actor|player|monster|service/.test(kind)) {
             for (const x of [-.12, .12])
@@ -293,8 +293,8 @@ export class ModelLibrary {
             this.part(g, '#b0b5a0', [.2, .18, .23], [.33, .1, .19], 'sphere');
         }
         else if (/ferry|boat/.test(kind)) {
-            this.part(g, '#8d6a41', [.6, .28, 1.4], [0, .1, 0]);
-            this.part(g, '#c5a56a', [.47, .08, 1.16], [0, .3, 0]);
+            this.part(g, '#8d6a41', [1.6, .28, 2.1], [0, .1, 0]);
+            this.part(g, '#c5a56a', [1.48, .08, 1.88], [0, .3, 0]).name='deck';
             this.part(g, '#806143', [.06, 1.65, .06], [0, 1, 0]);
             this.part(g, '#eee2bc', [.7, .85, .035], [.36, 1.3, 0]);
         }

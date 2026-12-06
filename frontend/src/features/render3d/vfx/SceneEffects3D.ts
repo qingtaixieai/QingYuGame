@@ -58,6 +58,7 @@ export class SceneEffects3D {
             this.pulseAt = now;
         }
     }
+    impactAt(id:string){return this.timeline.impactAt(id);}
     actions(now:number){return this.timeline.actions(now);}
     tick(now: number, layout: GridLayout, camera: Camera, width: number, height: number, actor: (id: string) => Group | undefined) {
         const state = this.timeline.sample(now, this.reduced), active = new Set(state.meteors.map(e => e.id));

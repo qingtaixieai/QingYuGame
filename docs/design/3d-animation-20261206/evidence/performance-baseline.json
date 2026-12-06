@@ -1,0 +1,42 @@
+{
+  "scenario": "stationary town, 2 actors, locate to >=250%, 1280x800, same browser machine, no preserveDrawingBuffer",
+  "runs": [
+    {
+      "samples": 601,
+      "p50": 8.300000000000182,
+      "p95": 8.400000000000546
+    },
+    {
+      "samples": 601,
+      "p50": 8.300000000001091,
+      "p95": 8.400000000001455
+    },
+    {
+      "samples": 601,
+      "p50": 8.300000000001091,
+      "p95": 8.400000000001455
+    }
+  ],
+  "errors": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "location": {
+        "url": "http://127.0.0.1:5175/favicon.ico",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "text": "THREE.Object3D.add: object not an instance of THREE.Object3D. undefined",
+      "location": {
+        "url": "http://127.0.0.1:5175/assets/ActorModel-ByVww4kP.js",
+        "line": 0,
+        "column": 2049,
+        "lineNumber": 0,
+        "columnNumber": 2049
+      }
+    }
+  ]
+}

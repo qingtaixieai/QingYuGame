@@ -1,0 +1,105 @@
+{
+  "checks": [
+    "actual reduced-motion town view stays identical across two rendered frames, with environment shaders active",
+    "10 actual city/inn return trips keep per-renderer geometry and texture counts bounded; not a claim of whole-device GPU memory measurement",
+    "10 actual 3D→2D→3D tree-button round trips retain same server scene and working renderer",
+    "844x390 real landscape scene and bottom controls stay within viewport"
+  ],
+  "errors": [],
+  "samples": [
+    {
+      "calls": 102,
+      "triangles": 34854,
+      "geometries": 7,
+      "textures": 3,
+      "programs": 8,
+      "actors": 1
+    },
+    {
+      "calls": 102,
+      "triangles": 34854,
+      "geometries": 7,
+      "textures": 3,
+      "programs": 8,
+      "actors": 1
+    },
+    {
+      "calls": 102,
+      "triangles": 34854,
+      "geometries": 7,
+      "textures": 3,
+      "programs": 8,
+      "actors": 1
+    },
+    {
+      "calls": 102,
+      "triangles": 34854,
+      "geometries": 7,
+      "textures": 3,
+      "programs": 8,
+      "actors": 1
+    },
+    {
+      "calls": 102,
+      "triangles": 34854,
+      "geometries": 7,
+      "textures": 3,
+      "programs": 8,
+      "actors": 1
+    },
+    {
+      "calls": 102,
+      "triangles": 34854,
+      "geometries": 7,
+      "textures": 3,
+      "programs": 8,
+      "actors": 1
+    },
+    {
+      "calls": 102,
+      "triangles": 34854,
+      "geometries": 7,
+      "textures": 3,
+      "programs": 8,
+      "actors": 1
+    },
+    {
+      "calls": 102,
+      "triangles": 34854,
+      "geometries": 7,
+      "textures": 3,
+      "programs": 8,
+      "actors": 1
+    },
+    {
+      "calls": 102,
+      "triangles": 34854,
+      "geometries": 7,
+      "textures": 3,
+      "programs": 8,
+      "actors": 1
+    },
+    {
+      "calls": 102,
+      "triangles": 34854,
+      "geometries": 7,
+      "textures": 3,
+      "programs": 8,
+      "actors": 1
+    }
+  ],
+  "switches": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "physicalPhone": false,
+  "limitations": "Per-renderer resource counts, not total GPU memory; no physical handset"
+}

@@ -49,6 +49,7 @@ export class ActorAnimator{
   const s=this.states.get(id),rig=s?.model.userData.rig as Rig|undefined;if(!s||!rig)return;
   const dt=Math.max(0,Math.min(1000,now-s.sampleAt));s.sampleAt=now;
   const alive=s.actor.life==='alive',moving=alive&&!s.actor.aboard&&(!!s.actor.moving||now-s.lastMove<230);
+  if(s.actor.aboard)s.targetYaw=0;
   const motion=motions.filter(m=>m.actorId===id).at(-1);
   if(alive&&motion?.cell){const target=hexToGround(motion.cell,'local'),from=hexToGround(s.actor,'local');if(Math.hypot(target.x-from.x,target.z-from.z)>.01)s.targetYaw=Math.atan2(target.x-from.x,target.z-from.z);}
   s.weight+=(Number(moving)-s.weight)*Math.min(1,dt/90);

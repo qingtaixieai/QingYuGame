@@ -47,6 +47,7 @@ export class EffectsTimeline {
             if (!this.live.has(id) && now - at > 10000)
                 this.seen.delete(id);
     }
+    impactAt(id:string){return this.motion.impactAt(id);}
     actions(now:number){return this.motion.sample(now);}
     sample(now: number, reduced = false) {
         for (const [id, event] of this.meteors) {

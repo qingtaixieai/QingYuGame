@@ -1,3 +1,6 @@
+import {EnvironmentAnimator} from '../animation/EnvironmentAnimator';
+import {boatPose,aboardPoint} from '../animation/EnvironmentMotion';
+import {AmbientEffects} from '../vfx/AmbientEffects';
 import {RetiringActors} from '../animation/RetiringActors';
 import {ActorAuras} from '../vfx/ActorAuras';
 import {PropAnimator} from '../animation/PropAnimator';
@@ -6,7 +9,7 @@ import {ActorAnimator} from '../animation/ActorAnimator';
 import { cameraBounds } from '../camera/projection';
 import { animatedPropIds, gatherProp } from '../contracts/animatedProps';
 import { terrainColor } from '../assets/terrainPalette';
-import { Scene, Color, WebGLRenderer, OrthographicCamera, HemisphereLight, DirectionalLight, Group, InstancedMesh, CylinderGeometry, Matrix4, Mesh, MeshBasicMaterial, Vector3, Line, BufferGeometry, LineBasicMaterial, ACESFilmicToneMapping, Ray, Box3, type Material } from 'three';
+import { Scene, Color, WebGLRenderer, OrthographicCamera, HemisphereLight, DirectionalLight, Group, InstancedMesh, CylinderGeometry, Matrix4, Mesh, MeshBasicMaterial, Vector3, Line, BufferGeometry, LineBasicMaterial, ACESFilmicToneMapping, Ray, Box3, type Material,Frustum,Sphere } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MOUSE, TOUCH } from 'three';
 import { ModelLibrary } from '../models/ModelLibrary';
@@ -44,6 +47,14 @@ export class Renderer3D {
     readonly camera = new OrthographicCamera(-12, 12, 8, -8, .1, 500);
     readonly controls: OrbitControls;
     readonly library = new ModelLibrary();
+    private environment=new EnvironmentAnimator();
+    private ambient=new AmbientEffects();
+    private visibleVolume=new Frustum();
+    private viewMatrix=new Matrix4();
+    private actorSphere=new Sphere(new Vector3(),1.6);
+    private boatYaw=0;
+    private lastDiagnostics=0;
+    private diagnostics=new URLSearchParams(window.location.search).has('renderDiagnostics');
     private ground = new Group();
     private props = new Group();
     private actors = new Group();
@@ -107,8 +118,9 @@ export class Renderer3D {
         this.scene.add(sun);
         this.scene.add(this.ground, this.props, this.actors, this.marks);
         this.boat.add(this.library.create('boat'));
+        this.environment.decorate(this.boat,'boat');
         this.boat.visible = false;
-        this.scene.add(this.boat);
+        this.scene.add(this.boat,this.ambient.root);
         this.camera.position.set(12, 20, 20);
         this.camera.lookAt(0, 0, 0);
         this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -296,7 +308,7 @@ export class Renderer3D {
             }
             const geometry = this.library.geometry('hex', () => new CylinderGeometry(1, 1, .14, 6));
             for (const { color, cells } of buckets.values()) {
-                const batch = new InstancedMesh(geometry, this.library.material(color), cells.length), matrix = new Matrix4();
+                const batch = new InstancedMesh(geometry, /water|sea|river|ocean/.test(cells[0]?.terrain??'')?this.environment.material(this.library.material(color),'water'):this.library.material(color), cells.length), matrix = new Matrix4();
                 for (let i = 0; i < cells.length; i++) {
                     const p = hexToGround(cells[i], frame.layout);
                     matrix.makeRotationY(rotate);
@@ -324,12 +336,16 @@ export class Renderer3D {
             for (const label of this.placeLabels.values())
                 label.remove();
             this.placeLabels.clear();
+            const chimneys: {x:number;y:number;z:number}[]=[];
             for (const prop of props) {
                 if (prop.depleted && !/wood|tree|forest/.test(prop.kind))
                     continue;
                 const model = prop.depleted ? this.library.create('stump') : createSceneModel(this.library, prop);
                 const p = hexToGround(prop.cell, frame.layout);
                 model.position.set(p.x + (prop.offset?.x ?? 0), 0, p.z + (prop.offset?.z ?? 0));
+                this.environment.decorate(model,prop.kind);
+                const chimney=model.getObjectByName('chimney');
+                if(chimney){const point=chimney.getWorldPosition(new Vector3());chimneys.push({x:point.x,y:point.y+.2,z:point.z});}
                 model.userData.kind = prop.kind;
                 model.userData.id = prop.id;
                 model.userData.cell = prop.cell;
@@ -351,12 +367,13 @@ export class Renderer3D {
                 g.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x) + Math.PI / 2;
                 this.props.add(g);
             }
+            this.ambient.sync(chimneys);
             this.instanceProps();
             this.propAnimator.removeMissing(new Set(props.map(p=>p.id)));
         }
         const now = performance.now();
         this.actorMotion.sync(frame.actors.map(a => ({ id: a.id, ...actorPoint(a, frame.layout, frame.props) })), now);
-        this.retiring.sync(frame.id,frame.actors,now,frame.effects?.numbers??[]);
+        this.retiring.sync(frame.id,frame.actors,now,frame.effects?.numbers??[],id=>this.effects.impactAt(id));
         const live = new Set([...frame.actors.filter(a => a.life !== 'dead').map(a => a.id),...this.retiring.sample(now).map(s=>s.actor.id)]);
         for (const [id, model] of this.actorModels)
             if (!live.has(id)) {
@@ -440,7 +457,7 @@ export class Renderer3D {
             });
         }
         this.props.clear();
-        this.props.add(...keep);
+        if(keep.length)this.props.add(...keep);
         for (const value of batches.values()) {
             const batch = new InstancedMesh(value.geometry, value.material, value.matrices.length);
             value.matrices.forEach((matrix, index) => batch.setMatrixAt(index, matrix));
@@ -467,6 +484,10 @@ export class Renderer3D {
         if (this.suspended || !this.host.offsetWidth || !this.host.offsetHeight || this.host.closest('[hidden]'))
             return;
         this.controls.update();
+        this.camera.updateMatrixWorld();
+        this.visibleVolume.setFromProjectionMatrix(this.viewMatrix.multiplyMatrices(this.camera.projectionMatrix,this.camera.matrixWorldInverse));
+        this.environment.tick(now,this.reducedMotion.matches);
+        this.ambient.tick(now,this.reducedMotion.matches,this.visibleVolume);
         this.renderClock = advanceRenderClock(this.renderClock, elapsed, Date.now() + (this.frame?.clockOffset ?? 0));
         if (this.frame && this.renderClock >= this.nextReadyAt)
             this.update(this.frame);
@@ -480,18 +501,29 @@ export class Renderer3D {
             const p = this.actorMotion.sample(id, now);
             if (p)
                 model.position.set(p.x, 0, p.z);
-            this.actorAnimator.sample(id, now, this.reducedMotion.matches,motions);
+            model.rotation.set(0,0,0);
+            this.actorSphere.center.copy(model.position).y+=.7;
+            model.visible=this.visibleVolume.intersectsSphere(this.actorSphere);
+            if(model.visible)this.actorAnimator.sample(id, now, this.reducedMotion.matches,motions);
         }
         this.boat.visible = !!ferry?.built;
         if (ferry?.built) {
             const p = ferryGroundPoint(ferry, this.renderClock);
-            this.boat.position.set(p.x, Math.sin(now * .0015) * .025, p.z);
+            const ahead=ferryGroundPoint(ferry,this.renderClock+100),dx=ahead.x-p.x,dz=ahead.z-p.z;
+            if(Math.hypot(dx,dz)>.00001){const desired=Math.atan2(dx,dz);this.boatYaw+=Math.atan2(Math.sin(desired-this.boatYaw),Math.cos(desired-this.boatYaw))*Math.min(1,elapsed/200);}
+            const traveling=ferry.phase==='outbound'||ferry.phase==='inbound',pose=boatPose(now,traveling,this.reducedMotion.matches,this.boatYaw);
+            this.boat.position.set(p.x,pose.y,p.z);this.boat.rotation.set(pose.pitch,pose.yaw,pose.roll,'YXZ');
+            this.ambient.boat(p,pose.yaw,now,traveling,this.reducedMotion.matches);
             this.host.dataset.ferryPosition = `${p.x.toFixed(4)},${p.z.toFixed(4)}`;
-            for (const [index, id] of ferry.passengerIds.entries())
-                this.actorModels.get(id)?.position.set(p.x + (index % 2 ? -.18 : .18), .35, p.z + Math.floor(index / 2) * .22);
+            for (const [index, id] of ferry.passengerIds.entries()){
+                const model=this.actorModels.get(id);if(!model)continue;
+                const deck=aboardPoint(p,pose,index);model.position.set(deck.x,deck.y,deck.z);model.rotation.set(pose.pitch,pose.yaw,pose.roll,'YXZ');model.visible=true;
+            }
         }
-        else
+        else{
+            this.ambient.boat({x:0,z:0},0,now,false,true);
             delete this.host.dataset.ferryPosition;
+        }
         this.propAnimator.sample(now,this.reducedMotion.matches);
         this.cutaway(Math.min(1, elapsed / 140));
         for (const prop of this.props.children) {
@@ -505,6 +537,7 @@ export class Renderer3D {
         if (import.meta.env.DEV && this.host.dataset.vfxPhase !== this.effects.root.userData.phase)
             this.host.dataset.vfxPhase = this.effects.root.userData.phase;
         this.renderer.render(this.scene, this.camera);
+        if(this.diagnostics&&now-this.lastDiagnostics>500){this.lastDiagnostics=now;this.host.dataset.renderStats=JSON.stringify({calls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles,geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,programs:this.renderer.info.programs?.length,actors:this.actorModels.size});}
         const captions: (CaptionAnchor & {
             node: HTMLElement;
         })[] = [];
@@ -608,6 +641,8 @@ export class Renderer3D {
         this.pins.dispose();
         this.effects.dispose();
         this.auras.dispose();
+        this.environment.dispose();
+        this.ambient.dispose();
         this.retiring.clear();
         this.clear(this.marks);
         for (const value of this.lines.values())
