@@ -1,10 +1,11 @@
+export type PublicAppearance={mainHand:string|null;offHand:string|null;body:string|null};
 // Transport DTOs. No UI or runtime imports.
 export type Hex={q:number;r:number};
 export type LootContainer=Hex&{id:string;kind:'corpse'|'chest'|'pile';name:string;sourceKind:'monster'|'player'|null;sourceId:string|null;version:string;battleId:string|null;battleQ:number|null;battleR:number|null;carrierId:string|null;createdAt:number;expiresAt:number|null;itemCount:number;strength:number;agility:number;constitution:number;intellect:number;perception:number;willpower:number};
 export type Tile=Hex&{terrain:string;road:boolean;place:null|{name:string;type:string;description:string}};
 export type World={version:string;seed:number;name:string;radius:number;spawn:Hex;tiles:Tile[]};
 export type Account=Hex&{id:string;username:string;approved:boolean;admin:boolean;color:string};
-export type Player=Hex&{id:string;username:string;color:string;online:boolean;moving:boolean;inBattle:boolean;kind:string;species:string|null;life:string;hp:number;maxHp:number};
+export type Player=Hex&{appearance?:PublicAppearance;id:string;username:string;color:string;online:boolean;moving:boolean;inBattle:boolean;kind:string;species:string|null;life:string;hp:number;maxHp:number};
 export type Item={available?:number;reserved?:number;category?:string;subtype?:string;code:string;name:string;quantity:number;description:string;kind:string;shape:string;min_range:number;max_range:number;attack_cost:number;damage:number;move_rule:string;hand_usage:string;passive_armor:number;guard_reduction:number;guard_min_damage:number;grants_attack:boolean;use_action?:string|null;target_mode?:'self'|'character'|null;use_range?:number|null;heal_amount?:number|null};
 export type Weapon={code:string;name:string;shape:string;minRange:number;maxRange:number;cost:number;damage:number;moveRule:string};
 export type Character=Hex&{id:string;kind:string;species:string|null;name:string;life:'alive'|'down'|'soul'|'dead';hp:number;maxHp:number;downHp:number;maxDownHp:number;strength:number;agility:number;constitution:number;intellect:number;perception:number;willpower:number;weapon:string|null;offhand:string|null;body:string|null;bindQ:number;bindR:number;deathQ:number|null;deathR:number|null;timerKind:string|null;timerEnd:number;protectedUntil:number};

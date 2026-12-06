@@ -1,6 +1,7 @@
 import type { Hex, BlockedEdge, FerryState } from '../../../types';
 import type { GridLayout } from '../picking/hex';
 import type { RenderEffects } from './effects';
+import type {AppearanceSpec} from '../animation/appearance';
 /** Render-only snapshot: never authoritative movement, damage or inventory. */
 export type RenderActor = Hex & {
     id: string;
@@ -12,6 +13,11 @@ export type RenderActor = Hex & {
     kind?: string;
     species?: string | null;
     weapon?: string | null;
+    offhand?: string | null;
+    body?: string | null;
+    appearance?: AppearanceSpec;
+    moving?: boolean;
+    aboard?: boolean;
     shieldRaised?: boolean;
     relation?: 'ally' | 'neutral' | 'hostile';
 };

@@ -1,3 +1,5 @@
+import {actorPoint} from '../animation/actorPoint';
+import {ActorAnimator} from '../animation/ActorAnimator';
 import { cameraBounds } from '../camera/projection';
 import { animatedPropIds, gatherProp } from '../contracts/animatedProps';
 import { terrainColor } from '../assets/terrainPalette';
@@ -73,6 +75,8 @@ export class Renderer3D {
         height: number;
     }>();
     private actorMotion = new ActorMotion();
+    private actorAnimator = new ActorAnimator();
+    private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     private onSelect: (h: Hex, componentId?: string) => void;
     private onHover: (h: Hex | null) => void;
     private hover: Mesh;
@@ -341,13 +345,14 @@ export class Renderer3D {
             this.instanceProps();
         }
         const now = performance.now();
-        this.actorMotion.sync(frame.actors.map(a => ({ id: a.id, ...hexToGround(a, frame.layout) })), now);
+        this.actorMotion.sync(frame.actors.map(a => ({ id: a.id, ...actorPoint(a, frame.layout, frame.props) })), now);
         const live = new Set(frame.actors.filter(a => a.life !== 'dead').map(a => a.id));
         for (const [id, model] of this.actorModels)
             if (!live.has(id)) {
                 model.removeFromParent();
                 this.actorModels.delete(id);
                 this.actorAppearances.delete(id);
+                this.actorAnimator.remove(id);
                 this.labels.get(id)?.remove();
                 this.labels.delete(id);
             }
@@ -357,13 +362,14 @@ export class Renderer3D {
             const appearance = actorAppearance(actor, frame.level, !!frame.battle);
             if (this.actorAppearances.get(actor.id) !== appearance) {
                 this.actorModels.get(actor.id)?.removeFromParent();
-                const model = actorModel(this.library, actor, frame.level, !!frame.battle), p = hexToGround(actor, frame.layout);
-                model.position.set(p.x, actor.life === 'down' ? .22 : 0, p.z);
+                const model = actorModel(this.library, actor, frame.level, !!frame.battle), p = actorPoint(actor, frame.layout, frame.props);
+                model.position.set(p.x, 0, p.z);
                 model.userData.life = actor.life;
                 this.actors.add(model);
                 this.actorModels.set(actor.id, model);
                 this.actorAppearances.set(actor.id, appearance);
             }
+            this.actorAnimator.sync(actor, this.actorModels.get(actor.id)!, actorPoint(actor,frame.layout,frame.props), now);
             let label = this.labels.get(actor.id);
             if (!label) {
                 label = document.createElement('div');
@@ -457,7 +463,8 @@ export class Renderer3D {
         for (const [id, model] of this.actorModels) {
             const p = this.actorMotion.sample(id, now);
             if (p)
-                model.position.set(p.x, model.userData.life === 'down' ? .22 : 0, p.z);
+                model.position.set(p.x, 0, p.z);
+            this.actorAnimator.sample(id, now, this.reducedMotion.matches);
         }
         this.boat.visible = !!ferry?.built;
         if (ferry?.built) {
@@ -587,6 +594,7 @@ export class Renderer3D {
             value.dispose();
         for (const value of this.disposables)
             value.dispose();
+        this.actorAnimator.clear();
         this.library.dispose();
         this.renderer.dispose();
         this.renderer.forceContextLoss();

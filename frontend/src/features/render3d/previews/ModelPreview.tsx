@@ -1,3 +1,4 @@
+import {appearanceKey} from '../animation/appearance';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { is3D } from '../core/mode';
 import type { PreviewSpec } from './PreviewQueue';
@@ -11,7 +12,7 @@ export function ModelPreview({ spec, fallback = null, className = '' }: {
         key: string;
         url: string;
     }>();
-    const actor = spec.actor, key = JSON.stringify([spec.kind, spec.code, actor?.color, actor?.kind, actor?.species, actor?.weapon, actor?.life, actor?.shieldRaised]);
+    const actor = spec.actor, key = JSON.stringify([spec.kind, spec.code, actor?appearanceKey(actor):null]);
     useEffect(() => {
         if (!is3D() || !host.current)
             return;

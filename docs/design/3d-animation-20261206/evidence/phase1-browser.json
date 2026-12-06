@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "world observer receives only authoritative visible three-slot equipment",
+    "portrait cache invalidates when shield and body change, including two-handed shield with empty main hand",
+    "server normalizes bow to empty off-hand without changing existing equipment rules",
+    "failed equipment request retains previously worn body armor",
+    "actual reduced-motion stationary world frames are identical",
+    "actual NPC world snapshots use the same three-slot public projection; NPC action not exercised here",
+    "town observer receives same worn gear projection for the same actor",
+    "rigged equipped actor still moves through real grid picking and authoritative scene route",
+    "live scene has visible animation across frames after rig integration; no claim that this isolates character-only motion"
+  ],
+  "errors": [],
+  "physicalPhone": false,
+  "fixture": "dedicated clone; test-created actors and inventory only; real API equip/movement",
+  "motionEvidence": "phase1-live-frame-1.png / phase1-live-frame-2.png; no video codec installed"
+}

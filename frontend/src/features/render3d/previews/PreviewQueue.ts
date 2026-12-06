@@ -1,3 +1,5 @@
+import {shieldModel,armorModel} from '../models/EquipmentVisuals';
+import {appearanceKey} from '../animation/appearance';
 import { terrainColor } from '../assets/terrainPalette';
 import { WebGLRenderer, Scene, OrthographicCamera, HemisphereLight, DirectionalLight, Group, Mesh, Box3, Vector3, CylinderGeometry } from 'three';
 import { ModelLibrary } from '../models/ModelLibrary';
@@ -25,15 +27,8 @@ function item(lib: ModelLibrary, code: string) {
         lib.part(g, '#93744f', [.035, .8, .035], [0, .4, 0]);
         lib.part(g, '#bec6b5', [.12, .2, .08], [0, .9, 0], 'cone');
     }
-    else if (/shield|buckler/.test(code)) {
-        lib.part(g, '#577866', [.52, .7, .1], [0, .4, 0]);
-        lib.part(g, '#c1b17e', [.56, .06, .14], [0, .4, .02]);
-    }
-    else if (/armor/.test(code)) {
-        lib.part(g, '#738b79', [.5, .6, .25], [0, .35, 0]);
-        for (const x of [-.3, .3])
-            lib.part(g, '#b7af8b', [.18, .15, .3], [x, .63, 0]);
-    }
+    else if (/shield|buckler/.test(code)) return shieldModel(lib,code);
+    else if (/armor/.test(code)) return armorModel(lib);
     else if (/potion|antidote/.test(code)) {
         lib.part(g, /antidote/.test(code) ? '#7ea173' : '#bc876b', [.3, .35, .3], [0, .2, 0], 'sphere');
         lib.part(g, '#bfa474', [.12, .17, .12], [0, .46, 0], 'cylinder');
@@ -67,7 +62,7 @@ function build(lib: ModelLibrary, spec: PreviewSpec) {
 }
 /** One serial renderer for every visible card, equipment icon and portrait. */
 export function preview(spec: PreviewSpec) {
-    const a = spec.actor, key = 'models-v1:' + JSON.stringify([spec.kind, spec.code, a?.color, a?.kind, a?.species, a?.weapon, a?.life, a?.shieldRaised]), hit = cache.get(key);
+    const a = spec.actor, key = 'models-v2:' + JSON.stringify([spec.kind, spec.code, a?appearanceKey(a):null]), hit = cache.get(key);
     if (hit)
         return Promise.resolve(hit);
     const running = pending.get(key);
