@@ -37,6 +37,7 @@ type Input = {
         };
     }[];
     entry?: Hex;
+    chestViews?:Record<string,unknown>;
 };
 const key = (h: Hex) => `${h.q},${h.r}`;
 const neighbors = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
@@ -93,12 +94,12 @@ export function sceneProps(input: Input): RenderProp[] {
         }
     }
     for (const door of doors)
-        result.push({ id: door.id, cell: door.cell, kind: door.open ? 'doorway' : 'doorway-closed', label: level === 3 ? '返回街道' : door.name.split('·').at(-1)?.trim() });
+        result.push({ id: door.id, cell: door.cell, kind: door.open ? 'doorway' : 'doorway-closed',open:door.open, label: level === 3 ? '返回街道' : door.name.split('·').at(-1)?.trim() });
     const offsets = new Map(input.interactions?.map(i => [i.id, { x: i.offset.x / 36, z: i.offset.y / 36 }]));
     for (const object of objects)
         result.push({ id: object.id, cell: object, kind: object.code, depleted: object.depleted, offset: offsets.get(object.id), interactive: true });
     for (const item of loot)
         if (item.battleQ != null && item.battleR != null)
-            result.push({ id: item.id, cell: { q: item.battleQ, r: item.battleR }, kind: item.kind, label: item.name, offset: offsets.get(item.id) });
+            result.push({ id: item.id, cell: { q: item.battleQ, r: item.battleR }, kind: item.kind,open:!!input.chestViews?.[item.id], label: item.name, offset: offsets.get(item.id) });
     return result;
 }

@@ -94,7 +94,7 @@ public class WorldService {
         });
         if(resolved!=null){
             if(resolved.effect()!=null){
-                explorationEffects.removeIf(e->now-e.happenedAt()>2000);
+                explorationEffects.removeIf(e->now-e.happenedAt()>e.lifetime());
                 explorationEffects.add(resolved.effect());
             }
             battles.actorIds().forEach(id->{sceneRoutes.remove(id);routes.remove(id);});
@@ -263,7 +263,7 @@ public class WorldService {
     }
     private record SnapshotFrame(Map<String,Object> envelope,List<Map<String,Object>> players,
         Map<UUID,CharacterService.Character> profiles,Set<UUID> battling,long now,FerryService.State ferry,
-        List<LootService.Container> ground,List<WorldPassages.Edge> blocked) {}
+        List<LootService.Container> ground,List<WorldPassages.Edge> blocked,List<ProductionService.VisualAction> visualActions,Map<UUID,String> preparationVisuals) {}
 
     public synchronized Map<String,Object> snapshot(){return snapshot(null);}
     public synchronized Map<String,Object> snapshot(UUID viewer){return snapshot(viewer,readSnapshotFrame());}
@@ -281,7 +281,7 @@ public class WorldService {
         long now=System.currentTimeMillis();
         return new SnapshotFrame(Map.of("type","state","version",world.version(),"tick",tick,"serverTime",now,
             "resources",resources.nodes(),"actions",resources.actions(),"battles",battles.summaries(world.version()),
-            "battleRevision",battleRevision),players,profiles,battling,now,ferry.state(),loot.ground(world.version(),now),scenes.blocked());
+            "battleRevision",battleRevision),players,profiles,battling,now,ferry.state(),loot.ground(world.version(),now),scenes.blocked(),production.visualActions(),preparations.visibleStates(now));
     }
     private Map<String,Object> snapshot(UUID viewer,SnapshotFrame frame){
         var viewing=viewer==null?null:frame.profiles().get(viewer);
@@ -296,8 +296,9 @@ public class WorldService {
             .filter(e->{var origin=sceneRuntime.position(e.accountId());return Objects.equals(scene,origin==null?null:origin.sceneId());})
             .toList();
         var out=new LinkedHashMap<String,Object>(frame.envelope());
-        out.put("players",frame.players().stream().filter(p->soul?viewer.equals(p.get("id")):!"soul".equals(p.get("life"))).toList());
+        out.put("players",frame.players().stream().filter(p->soul?viewer.equals(p.get("id")):!"soul".equals(p.get("life"))).map(p->{var row=new LinkedHashMap<>(p);row.put("activity",frame.preparationVisuals().get(p.get("id")));return row;}).toList());
         out.put("emotes",visibleEmotes);
+        out.put("visualActions",soul?List.of():frame.visualActions().stream().filter(a->Objects.equals(scene,a.sceneId())).toList());
         out.put("ferry",soul?null:frame.ferry());
         if(soul){out.put("resources",List.of());out.put("actions",List.of());out.put("battles",List.of());}
         out.put("loot",soul?List.of():frame.ground());
@@ -305,10 +306,10 @@ public class WorldService {
         out.put("scenePosition",local);out.put("sceneDoors",local==null?List.of():towns.doors(local.sceneId()));out.put("sceneService",local==null?null:towns.service(viewer));
         if(local!=null){
             out.put("fireballPreparation",preparations.state(viewer,now).name());
-            out.put("sceneEffects",explorationEffects.stream().filter(e->e.sceneId().equals(local.sceneId())&&now-e.happenedAt()<=2000).toList());
+            out.put("sceneEffects",explorationEffects.stream().filter(e->e.sceneId().equals(local.sceneId())&&now-e.happenedAt()<=e.lifetime()).toList());
         }
         if(local!=null&&!battling.contains(viewer))out.put("sceneLoot",loot.nearby(new LootService.Context(viewer,world.version(),viewing.q(),viewing.r(),null,null,null),now));
-        if(local!=null){out.put("sceneMoving",sceneRoutes.containsKey(viewer));out.put("sceneResidents",sceneRuntime.residents(local.sceneId()).stream().map(p->{var c=characters.get(p.characterId());Map<String,Object> row=new LinkedHashMap<>(Map.of("id",p.characterId(),"q",p.q(),"r",p.r(),"username",law.displayName(c.id(),c.name()),"life",c.life(),"hp",c.hp(),"maxHp",c.maxHp(),"kind",c.kind()));row.put("appearance",CharacterVisuals.of(c));row.put("species",c.species());row.put("moving",sceneRoutes.containsKey(c.id()));return row;}).toList());}
+        if(local!=null){out.put("sceneMoving",sceneRoutes.containsKey(viewer));out.put("sceneResidents",sceneRuntime.residents(local.sceneId()).stream().map(p->{var c=characters.get(p.characterId());Map<String,Object> row=new LinkedHashMap<>(Map.of("id",p.characterId(),"q",p.q(),"r",p.r(),"username",law.displayName(c.id(),c.name()),"life",c.life(),"hp",c.hp(),"maxHp",c.maxHp(),"kind",c.kind()));row.put("appearance",CharacterVisuals.of(c));row.put("activity",frame.preparationVisuals().get(c.id()));row.put("species",c.species());row.put("moving",sceneRoutes.containsKey(c.id()));return row;}).toList());}
         if(viewing!=null){out.put("character",viewing);out.put("inventory",resources.inventory(viewer));out.put("carriedCorpses",loot.carried(viewer));out.put("production",production.view(viewer));out.put("actionResults",productionResults.recent(viewer));out.put("chestViews",loot.views());out.put("chestRestocks",loot.restocks());if(local!=null)out.put("sceneObjects",content.objects(local.sceneId(),now));}return out;
     }
     public synchronized AccountService.Account register(String name,String pass){return tx.execute(s->{var a=accounts.register(name,pass,world.spawn());characters.ensurePlayers();equipment.give(a.id(),"copper_coin",30);return a;});}

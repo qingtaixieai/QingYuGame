@@ -37,6 +37,10 @@ class ProductionIntegrationTest {
   int before=characters.get(target).hp();
   var miss=UUID.randomUUID();
   world.exploreAction(caster,version,"attack",0,1,miss);
+  var visual=((List<BattleExploration.Effect>)world.snapshot(caster).get("sceneEffects")).stream().filter(e->e.kind().equals("attack")&&e.actorId().equals(caster)).findFirst().orElseThrow();
+  assertEquals("attack",visual.kind());assertEquals(caster,visual.actorId());assertTrue(visual.hits().isEmpty());
+  world.exploreAction(caster,version,"attack",0,1,miss);
+  assertEquals(1,((List<BattleExploration.Effect>)world.snapshot(caster).get("sceneEffects")).stream().filter(e->e.id().equals(visual.id())).count());
   assertFalse(battles.engaged(caster));
   assertEquals(before,characters.get(target).hp());
   db.update("update characters set protected_until=? where id=?",System.currentTimeMillis()+60000,target);
@@ -47,6 +51,8 @@ class ProductionIntegrationTest {
   var contact=UUID.randomUUID();
   world.exploreAction(caster,version,"attack",hit.q(),hit.r(),contact);
   var damage=characters.get(target).hp();
+  var hitVisual=((List<BattleExploration.Effect>)world.snapshot(caster).get("sceneEffects")).stream().filter(e->!e.hits().isEmpty()&&e.actorId().equals(caster)).reduce((a,b)->b).orElseThrow();
+  assertEquals(target,hitVisual.hits().getFirst().targetId());assertEquals(before-damage,hitVisual.hits().getFirst().amount());
   assertTrue(damage<before);
   assertTrue(battles.engaged(caster));
   assertTrue(battles.engaged(target));
@@ -82,7 +88,8 @@ class ProductionIntegrationTest {
   long now=System.currentTimeMillis();
   tx().executeWithoutResult(status->{
    skills.set(caster,"fireball",true);
-   exploration.act(caster,position,"skill:fireball",null,null,now);
+   var visual=exploration.act(caster,position,"skill:fireball",null,null,now).effect();
+   assertEquals("chant-start",visual.kind());assertEquals(caster,visual.actorId());assertEquals(3000,visual.lifetime());
    assertEquals(SkillPreparation.State.CHANTING,preparations.state(caster,now+2999));
    assertEquals(SkillPreparation.State.READY,preparations.state(caster,now+3000));
    assertFalse(preparations.interrupt(caster,now+3000));

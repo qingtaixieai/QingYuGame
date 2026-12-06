@@ -1,3 +1,6 @@
+import {RetiringActors} from '../animation/RetiringActors';
+import {ActorAuras} from '../vfx/ActorAuras';
+import {PropAnimator} from '../animation/PropAnimator';
 import {actorPoint} from '../animation/actorPoint';
 import {ActorAnimator} from '../animation/ActorAnimator';
 import { cameraBounds } from '../camera/projection';
@@ -49,6 +52,8 @@ export class Renderer3D {
     private terrainKey: unknown;
     private propKey = '';
     private actorAppearances = new Map<string, string>();
+    private retiring=new RetiringActors();
+    private auras=new ActorAuras();
     private effects: SceneEffects3D;
     private raf = 0;
     private dead = false;
@@ -75,6 +80,7 @@ export class Renderer3D {
         height: number;
     }>();
     private actorMotion = new ActorMotion();
+    private propAnimator=new PropAnimator();
     private actorAnimator = new ActorAnimator();
     private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     private onSelect: (h: Hex, componentId?: string) => void;
@@ -85,8 +91,8 @@ export class Renderer3D {
         this.onSelect = onSelect;
         this.onHover = onHover;
         this.annotations = new Annotations(labelLayer);
-        this.effects = new SceneEffects3D(labelLayer);
-        this.scene.add(this.effects.root);
+        this.effects = new SceneEffects3D(labelLayer,(event,now)=>{if(event.targetId)this.actorAnimator.react(event.targetId,event.heal?'heal':event.guard?'guard':'hurt',now);});
+        this.scene.add(this.effects.root,this.auras.root);
         this.pins = new InteractionPins(labelLayer, pin => this.onSelect(pin.cell, pin.id));
         this.renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -261,7 +267,9 @@ export class Renderer3D {
         }
         const changedLayout = this.frame?.layout !== frame.layout;
         this.frame = frame;
-        this.effects.feed(frame.effects ?? {}, performance.now());
+        const gestureActions=(frame.annotations??[]).flatMap(a=>a.kind==='emote'&&a.actorId&&a.startedAt?[{id:a.id,actorId:a.actorId,kind:'gesture' as const,happenedAt:a.startedAt}]:[]);
+        this.effects.feed({...frame.effects,actions:[...(frame.effects?.actions??[]),...gestureActions],clock:frame.clock??Date.now()+(frame.clockOffset??0)}, performance.now());
+        this.auras.sync(frame.actors);
         this.host.dataset.retreatRing = frame.effects?.exitRing?.length ? (frame.effects.ringClosing ? 'sinking' : 'open') : '';
         if (changedLayout)
             this.resize();
@@ -325,7 +333,8 @@ export class Renderer3D {
                 model.userData.kind = prop.kind;
                 model.userData.id = prop.id;
                 model.userData.cell = prop.cell;
-                model.userData.dynamic = animated.has(prop.id) || !!prop.interactive && !gatherProp(prop.kind);
+                this.propAnimator.sync(prop.id,model,!!prop.open,performance.now());
+                model.userData.dynamic = !!model.getObjectByName('hinge') || animated.has(prop.id) || !!prop.interactive && !gatherProp(prop.kind);
                 this.props.add(model);
                 if ((frame.level === 1 || prop.kind.startsWith('doorway') || prop.kind === 'town-gate') && prop.label) {
                     const label = document.createElement('div');
@@ -343,10 +352,12 @@ export class Renderer3D {
                 this.props.add(g);
             }
             this.instanceProps();
+            this.propAnimator.removeMissing(new Set(props.map(p=>p.id)));
         }
         const now = performance.now();
         this.actorMotion.sync(frame.actors.map(a => ({ id: a.id, ...actorPoint(a, frame.layout, frame.props) })), now);
-        const live = new Set(frame.actors.filter(a => a.life !== 'dead').map(a => a.id));
+        this.retiring.sync(frame.id,frame.actors,now,frame.effects?.numbers??[]);
+        const live = new Set([...frame.actors.filter(a => a.life !== 'dead').map(a => a.id),...this.retiring.sample(now).map(s=>s.actor.id)]);
         for (const [id, model] of this.actorModels)
             if (!live.has(id)) {
                 model.removeFromParent();
@@ -459,12 +470,17 @@ export class Renderer3D {
         this.renderClock = advanceRenderClock(this.renderClock, elapsed, Date.now() + (this.frame?.clockOffset ?? 0));
         if (this.frame && this.renderClock >= this.nextReadyAt)
             this.update(this.frame);
+        const motions=this.effects.actions(now);
+        const retired=this.retiring.sample(now),active=new Set(this.frame?.actors.map(a=>a.id));
+        for(const {actor} of retired){const model=this.actorModels.get(actor.id);if(model)this.actorAnimator.sync(actor,model,actorPoint(actor,this.frame?.layout??'local',this.frame?.props??[]),now);}
+        for(const [id,model] of this.actorModels)if(!active.has(id)&&!retired.some(s=>s.actor.id===id)){model.removeFromParent();this.actorModels.delete(id);this.actorAppearances.delete(id);this.actorAnimator.remove(id);this.labels.get(id)?.remove();this.labels.delete(id);}
+
         const ferry = this.frame?.ferry;
         for (const [id, model] of this.actorModels) {
             const p = this.actorMotion.sample(id, now);
             if (p)
                 model.position.set(p.x, 0, p.z);
-            this.actorAnimator.sample(id, now, this.reducedMotion.matches);
+            this.actorAnimator.sample(id, now, this.reducedMotion.matches,motions);
         }
         this.boat.visible = !!ferry?.built;
         if (ferry?.built) {
@@ -476,13 +492,15 @@ export class Renderer3D {
         }
         else
             delete this.host.dataset.ferryPosition;
+        this.propAnimator.sample(now,this.reducedMotion.matches);
         this.cutaway(Math.min(1, elapsed / 140));
         for (const prop of this.props.children) {
             if (!prop.userData.dynamic || !/wood|tree|forest|stone|rock|ore/.test(prop.userData.kind ?? ''))
                 continue;
-            const progress = this.frame?.annotations?.find(a => a.kind === 'progress' && a.cell.q === prop.userData.cell?.q && a.cell.r === prop.userData.cell?.r && a.dueAt != null && a.dueAt > this.renderClock);
-            prop.rotation.z = progress ? Math.sin(now * .035) * .035 : 0;
+            const progress = this.frame?.annotations?.find(a => a.kind === 'progress' && (!a.targetId||a.targetId===prop.userData.id) && a.cell.q === prop.userData.cell?.q && a.cell.r === prop.userData.cell?.r && a.dueAt != null && a.dueAt > this.renderClock);
+            prop.rotation.z = progress && !this.reducedMotion.matches ? Math.sin(now * .035) * .035 : 0;
         }
+        this.auras.tick(now,this.reducedMotion.matches,id=>this.actorModels.get(id));
         this.effects.tick(now, this.frame?.layout ?? 'local', this.camera, this.host.clientWidth, this.host.clientHeight, id => this.actorModels.get(id));
         if (import.meta.env.DEV && this.host.dataset.vfxPhase !== this.effects.root.userData.phase)
             this.host.dataset.vfxPhase = this.effects.root.userData.phase;
@@ -589,12 +607,15 @@ export class Renderer3D {
         this.annotations.dispose();
         this.pins.dispose();
         this.effects.dispose();
+        this.auras.dispose();
+        this.retiring.clear();
         this.clear(this.marks);
         for (const value of this.lines.values())
             value.dispose();
         for (const value of this.disposables)
             value.dispose();
         this.actorAnimator.clear();
+        this.propAnimator.clear();
         this.library.dispose();
         this.renderer.dispose();
         this.renderer.forceContextLoss();

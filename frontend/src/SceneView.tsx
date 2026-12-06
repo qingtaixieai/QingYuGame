@@ -1,8 +1,10 @@
+import {sceneMotion,resultMotion} from './features/render3d/animation/AnimationEvents';
+import {visualActivity} from './features/render3d/animation/visualActivity';
 import {QyButton} from './components/QyButton';
 import {lootInteraction} from './shared/lootInteraction';
 import {createActionFeedback} from './components/ActionFeedback';
 import {productionProgress,actionProgress} from './shared/actionProgress';
-import type {ActionResult,ChestView} from './shared/protocol';
+import type {VisualAction,ActionResult,ChestView} from './shared/protocol';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Container,Graphics} from 'pixi.js';
 import {api} from './api';
@@ -31,10 +33,11 @@ import type {ProductionState,SceneObject} from './ProductionPanel';
 import './scene.css';
 
 export type ScenePosition=Hex&{characterId:string;sceneId:string};
-export type SceneResident=Hex&{id:string;username:string;life:string;hp:number;maxHp:number;kind:string};
+export type SceneResident=import('./shared/scene').SceneResident;
 export type SceneDoor={id:string;name:string;cell:Hex;destinationScene:string;destination:Hex;open:boolean};
 type SceneMap={level:number;id:string;worldVersion:string;generationVersion?:number;name:string;radius:number;owner:Hex;cells:LocalCell[];blockedEdges:BlockedEdge[]};
 type Props={
+  visualActions?:VisualAction[];
   results?:ActionResult[];carriedCorpses?:LootContainer[];chestViews?:Record<string,ChestView>;chestRestocks?:Record<string,number>;
   position:ScenePosition;doors:SceneDoor[];service:string|null;onShop:()=>void;onRest:()=>void;
   objects:SceneObject[];onFacility:(o:SceneObject)=>void;residents:SceneResident[];players:Player[];loot:LootContainer[];
@@ -417,6 +420,7 @@ export function SceneView(props:Props){
     onCancel:cancelSelection,
     onInvalid:()=>onMessage(explorationTarget==='skill:fireball'?'请选择六格内的落点':'请选择武器可攻击的格子')
   }:undefined;
+  const sceneMotionFeed=useMemo(()=>sceneMotion(props.sceneEffects.filter(e=>e.sceneId===position.sceneId)),[props.sceneEffects,position.sceneId]);
   const [explorationNumbers,setExplorationNumbers]=useState<CombatNumber[]>([]);
   const previousLife=useRef(new Map<string,number>());
   const wasInBattle=useRef(false);
@@ -426,7 +430,7 @@ export function SceneView(props:Props){
     if(!wasInBattle.current){
       const hits=residents.flatMap(actor=>{
         const amount=(previousLife.current.get(actor.id)??actor.hp)-actor.hp;
-        if(amount<=0)return [];
+        if(amount<=0||is3D()&&props.sceneEffects.some(e=>e.sceneId===position.sceneId&&e.hits?.some(h=>h.targetId===actor.id)))return [];
         const meteor=props.sceneEffects.find(effect=>effect.kind==='meteor'&&effect.sceneId===position.sceneId&&same(effect,actor));
         return [{id:'scene-number:'+(++hitSequence.current),cell:actor,targetId:actor.id,amount,heal:false,meteorId:meteor?'scene:'+meteor.id:undefined}];
       });
@@ -440,16 +444,16 @@ export function SceneView(props:Props){
     const timer=window.setTimeout(()=>setExplorationNumbers([]),1800);
     return ()=>window.clearTimeout(timer);
   },[explorationNumbers]);
-  const numbers=useMemo(()=>[...explorationNumbers,...combatNumbers(battleEvents??[],effectClock.current,battleView?.battle.actors)],
-    [explorationNumbers,battleEvents,battleView?.battle.actors]);
+  const numbers=useMemo(()=>[...(is3D()?sceneMotionFeed.numbers:[]),...explorationNumbers,...combatNumbers(battleEvents??[],effectClock.current,battleView?.battle.actors)],
+    [sceneMotionFeed,explorationNumbers,battleEvents,battleView?.battle.actors]);
   const meteors=useMemo(()=>[
     ...props.sceneEffects.filter(e=>e.kind==='meteor'&&e.sceneId===position.sceneId).map(e=>({id:'scene:'+e.id,cell:e})),
     ...(battleEvents??[]).flatMap(e=>e.kind==='meteor'&&e.q!=null&&e.r!=null&&effectClock.current-e.happenedAt<=1800?[{id:'battle:'+e.id,cell:{q:e.q,r:e.r}}]:[]),
   ],[props.sceneEffects,position.sceneId,battleEvents]);
   const entryPulse=battleView&&battleSelf?{id:battleView.battle.id,cell:battleSelf}:props.closingBattle;
-  const assembledProps=useMemo(()=>sceneProps({level:map?.level??2,cells:artCells,doors,objects,loot,interactions,entry:entry??undefined}),[map?.level,artCells,doors,objects,loot,interactions,entry]);
-  const annotations:RenderAnnotation[]=[...(!inBattle&&progress&&actionProgress(progress,clock)?.short?[{...progress,kind:'progress' as const,text:progress.kind}]:[]),...props.emotes.flatMap(e=>{const actor=(inBattle?combat?.renderFrame.actors:residents)?.find(p=>p.id===e.accountId);return actor?[{id:`emote:${e.accountId}:${e.startedAt}`,cell:actor,kind:'emote' as const,code:e.code,expiresAt:e.expiresAt}]:[];}),...(props.results??[]).filter(r=>r.actor===me&&r.sceneId===position.sceneId).map(r=>({id:r.id,cell:r.q!=null&&r.r!=null?{q:r.q,r:r.r}:position,kind:'result' as const,text:r.message,expiresAt:r.happenedAt+1800}))];
-  const renderFrame=useMemo<RenderFrame>(()=>({id:position.sceneId,layout:'local',level:map?.level??2,cells:artCells,blockedEdges:map?.blockedEdges,actors:combat?.renderFrame&&inBattle?combat.renderFrame.actors:residents.map(actor=>({...actor,name:actor.username,color:players.find(p=>p.id===actor.id)?.color??'#567d70',relation:actor.id===me?'ally':'neutral'})),props:assembledProps,selected:inBattle?combat?.renderFrame.selected:selected,route:inBattle?combat?.renderFrame.route:route,ranges:inBattle?combat?.renderFrame.ranges:explorationTarget==='move'?cells.filter(c=>c.walkable):[],danger:inBattle?combat?.renderFrame.danger:[]}),[position.sceneId,map,artCells,residents,players,me,assembledProps,selected,route,combat?.renderFrame,inBattle,explorationTarget,cells]);
+  const assembledProps=useMemo(()=>sceneProps({level:map?.level??2,cells:artCells,doors,objects,loot,chestViews:props.chestViews,interactions,entry:entry??undefined}),[props.chestViews,map?.level,artCells,doors,objects,loot,interactions,entry]);
+  const annotations:RenderAnnotation[]=[...(!inBattle&&progress&&actionProgress(progress,clock)?.short?[{...progress,kind:'progress' as const,text:progress.kind}]:[]),...props.emotes.flatMap(e=>{const actor=(inBattle?combat?.renderFrame.actors:residents)?.find(p=>p.id===e.accountId);return actor?[{id:`emote:${e.accountId}:${e.startedAt}`,cell:actor,actorId:e.accountId,startedAt:e.startedAt,kind:'emote' as const,code:e.code,expiresAt:e.expiresAt}]:[];}),...(props.results??[]).filter(r=>r.actor===me&&r.sceneId===position.sceneId).map(r=>({id:r.id,cell:r.q!=null&&r.r!=null?{q:r.q,r:r.r}:position,kind:'result' as const,text:r.message,expiresAt:r.happenedAt+1800}))];
+  const renderFrame=useMemo<RenderFrame>(()=>({id:position.sceneId,clock:effectClock.current,motion:{actions:[...sceneMotionFeed.actions,...resultMotion((props.results??[]).filter(r=>r.sceneId===position.sceneId)),...(combat?.renderFrame.motion?.actions??[])],impacts:{...sceneMotionFeed.impacts,...combat?.renderFrame.motion?.impacts},activities:{}},layout:'local',level:map?.level??2,cells:artCells,blockedEdges:map?.blockedEdges,actors:combat?.renderFrame&&inBattle?combat.renderFrame.actors.map(a=>({...a,activity:residents.find(r=>r.id===a.id)?.activity??a.activity})):residents.map(actor=>({...actor,activity:visualActivity(props.visualActions?.find(a=>a.actor===actor.id))??actor.activity,name:actor.username,color:players.find(p=>p.id===actor.id)?.color??'#567d70',relation:actor.id===me?'ally':'neutral'})),props:assembledProps,selected:inBattle?combat?.renderFrame.selected:selected,route:inBattle?combat?.renderFrame.route:route,ranges:inBattle?combat?.renderFrame.ranges:explorationTarget==='move'?cells.filter(c=>c.walkable):[],danger:inBattle?combat?.renderFrame.danger:[]}),[props.results,sceneMotionFeed,props.visualActions,fireballPreparation,position.sceneId,map,artCells,residents,players,me,assembledProps,selected,route,combat?.renderFrame,inBattle,explorationTarget,cells]);
   return <section className="scene-view" hidden={hidden} data-level={map?.level} data-scene-id={position.sceneId}
     aria-label={map?.level===3?'室内地图':'城镇及野外地图'}>
     <SceneCanvas renderFrame={{...renderFrame,battle:inBattle,annotations,interactions,activeComponent:componentId}} onRenderReady={renderReady} onRenderZoom={setRendererZoom} host={host} camera={{center,zoom,span}} onCamera={next=>{setCenter(next.center);setZoom(next.zoom);}}

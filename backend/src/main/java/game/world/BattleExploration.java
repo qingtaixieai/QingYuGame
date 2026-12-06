@@ -6,7 +6,10 @@ import org.springframework.stereotype.Service;
 /** Resolves exploration actions before evaluating each recipient's response. */
 @Service
 final class BattleExploration {
-    record Effect(UUID id,UUID sceneId,int q,int r,String kind,long happenedAt) {}
+    record Hit(UUID targetId,int q,int r,int amount) {}
+    record Effect(UUID id,UUID sceneId,int q,int r,String kind,long happenedAt,UUID actorId,String weapon,List<Hit> hits) {
+        long lifetime(){return kind.equals("chant-start")?3000:2000;}
+    }
     record Result(List<UUID> enemies,Effect effect) {}
     private final SkillService skills;
     private final SkillPreparation preparations;
@@ -29,7 +32,7 @@ final class BattleExploration {
             skills.require(actor,SkillPreparation.FIREBALL);
             if(preparations.state(actor,now)==SkillPreparation.State.NONE&&q==null&&r==null){
                 preparations.begin(actor,null,now+3000);
-                return new Result(List.of(),null);
+                return new Result(List.of(),new Effect(UUID.randomUUID(),from.sceneId(),from.q(),from.r(),"chant-start",now,actor,null,List.of()));
             }
         }
         if(!spell&&!action.equals("attack"))throw AccountService.bad("探索中不能使用这个动作");
@@ -52,6 +55,7 @@ final class BattleExploration {
             preparations.interrupt(actor,now);damage=weapon.damage();piercing=equipment.armorPiercing(weapon.code());
         }
         var enemies=new ArrayList<UUID>();
+        var hits=new ArrayList<Hit>();
         for(var recipient:scenes.residents(from.sceneId())){
             if(!affected.contains(recipient.hex())||!spell&&recipient.characterId().equals(actor))continue;
             var before=characters.get(recipient.characterId());
@@ -59,11 +63,12 @@ final class BattleExploration {
             if(!canReceiveHit||before.protectedUntil()>now)continue;
             int effective=BattleService.afterArmor(damage,characters.loadout(before.id()).armor(),piercing);
             if(effective>0)characters.damage(before.id(),effective,now);
+            hits.add(new Hit(before.id(),recipient.q(),recipient.r(),effective));
             if(!relations.receivedHostileAction(before.id(),actor))continue;
             law.hostile(actor,before.id(),"非法攻击",now);
             var after=characters.get(before.id());
             if(after.alive()||after.life().equals("down"))enemies.add(before.id());
         }
-        return new Result(List.copyOf(enemies),spell?new Effect(UUID.randomUUID(),scene.id(),q,r,"meteor",now):null);
+        return new Result(List.copyOf(enemies),new Effect(UUID.randomUUID(),scene.id(),q,r,spell?"meteor":"attack",now,actor,weapon.code(),List.copyOf(hits)));
     }
 }

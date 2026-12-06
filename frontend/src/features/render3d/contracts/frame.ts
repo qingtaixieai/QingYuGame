@@ -2,6 +2,7 @@ import type { Hex, BlockedEdge, FerryState } from '../../../types';
 import type { GridLayout } from '../picking/hex';
 import type { RenderEffects } from './effects';
 import type {AppearanceSpec} from '../animation/appearance';
+import type {MotionFeed} from '../animation/AnimationEvents';
 /** Render-only snapshot: never authoritative movement, damage or inventory. */
 export type RenderActor = Hex & {
     id: string;
@@ -18,6 +19,8 @@ export type RenderActor = Hex & {
     appearance?: AppearanceSpec;
     moving?: boolean;
     aboard?: boolean;
+    activity?:string;
+    statuses?:readonly string[];
     shieldRaised?: boolean;
     relation?: 'ally' | 'neutral' | 'hostile';
 };
@@ -34,6 +37,7 @@ export type RenderProp = {
     };
     footprint?: readonly Hex[];
     interactive?: boolean;
+    open?:boolean;
 };
 export type RenderAnnotation = {
     id: string;
@@ -41,6 +45,8 @@ export type RenderAnnotation = {
     kind: 'progress' | 'emote' | 'result';
     text?: string;
     code?: string;
+    targetId?:string;
+    actorId?:string;
     startedAt?: number;
     dueAt?: number;
     expiresAt?: number;
@@ -79,4 +85,6 @@ export type RenderFrame = {
     activeComponent?: string | null;
     battle?: boolean;
     effects?: RenderEffects;
+    motion?: MotionFeed;
+    clock?:number;
 };

@@ -2,7 +2,7 @@ import type {State} from './protocol';
 
 type WorldSocketMessage=State|{type:'chat-changed'};
 const requiredLists=['players','resources','actions'];
-const optionalLists=['emotes','battles','inventory','loot','sceneLoot','carriedCorpses','sceneDoors','sceneObjects','sceneResidents','sceneEffects','blockedEdges','actionResults'];
+const optionalLists=['visualActions','emotes','battles','inventory','loot','sceneLoot','carriedCorpses','sceneDoors','sceneObjects','sceneResidents','sceneEffects','blockedEdges','actionResults'];
 const optionalObjects=['ferry','scenePosition','production','chestViews','chestRestocks'];
 const finiteNumberFields=['tick','serverTime','battleRevision'];
 

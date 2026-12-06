@@ -1,5 +1,6 @@
 import type { RenderEffects } from '../contracts/effects';
-import type { CombatNumber } from '../../battle/vfx/combatNumbers';
+import type { VisualNumber } from '../animation/AnimationEvents';
+import { MotionTimeline } from '../animation/MotionTimeline.ts';
 import { METEOR_FALL_MS, METEOR_END_MS, HIT_FLASH_MS, COMBAT_NUMBER_MS, PENDING_IMPACT_MS } from '../../battle/vfx/timing.ts';
 import { exitRingOffset } from '../../battle/vfx/exitRing.ts';
 type Meteor = {
@@ -12,30 +13,33 @@ type Meteor = {
 };
 /** Stateful presentation clock, deliberately independent of GL, DOM and game settlement. */
 export class EffectsTimeline {
+    private motion=new MotionTimeline();
     private seen = new Map<string, number>();
     private live = new Set<string>();
     private meteors = new Map<string, Meteor>();
     private landed = new Map<string, number>();
     private pending = new Map<string, {
-        event: CombatNumber;
+        event: VisualNumber;
         at: number;
     }>();
     private numbers = new Map<string, {
-        event: CombatNumber;
+        event: VisualNumber;
         at: number;
     }>();
     private flashes = new Map<string, number>();
     feed(feed: RenderEffects, now: number) {
+        this.motion.feed(feed.actions??[],now,feed.clock??Date.now());
         this.live = new Set([...(feed.meteors ?? []).map(e => 'm:' + e.id), ...(feed.numbers ?? []).map(e => 'n:' + e.id)]);
         for (const event of feed.meteors ?? []) {
             const key = 'm:' + event.id;
-            if (!this.seen.has(key))
+            const action=feed.actions?.find(a=>a.meteorId===event.id);
+            if (!this.seen.has(key)&&(!action||this.motion.has(action.id)))
                 this.meteors.set(event.id, { ...event, at: now });
             this.seen.set(key, now);
         }
         for (const event of feed.numbers ?? []) {
             const key = 'n:' + event.id;
-            if (!this.seen.has(key))
+            if (!this.seen.has(key)&&(!event.actionId||this.motion.has(event.actionId)))
                 this.pending.set(event.id, { event, at: now });
             this.seen.set(key, now);
         }
@@ -43,6 +47,7 @@ export class EffectsTimeline {
             if (!this.live.has(id) && now - at > 10000)
                 this.seen.delete(id);
     }
+    actions(now:number){return this.motion.sample(now);}
     sample(now: number, reduced = false) {
         for (const [id, event] of this.meteors) {
             const age = now - event.at;
@@ -58,6 +63,7 @@ export class EffectsTimeline {
             }
             if (item.event.meteorId && !this.landed.has(item.event.meteorId))
                 continue;
+            if(!reduced&&item.event.actionId&&now<(this.motion.impactAt(item.event.actionId)??0))continue;
             this.numbers.set(id, { event: item.event, at: now });
             this.pending.delete(id);
             if (!item.event.heal && item.event.amount > 0 && item.event.targetId)

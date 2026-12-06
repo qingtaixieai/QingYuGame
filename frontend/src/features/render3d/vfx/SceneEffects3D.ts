@@ -1,4 +1,6 @@
+import {projectileProgress} from '../animation/MotionTimeline';
 import { Group, Mesh, MeshBasicMaterial, IcosahedronGeometry, ConeGeometry, RingGeometry, CylinderGeometry, Vector3, DoubleSide, type Camera, type BufferGeometry, type Material } from 'three';
+import type {VisualNumber} from '../animation/AnimationEvents';
 import { EffectsTimeline, retreatPose } from './EffectsTimeline';
 import { hexToGround, type GridLayout } from '../picking/hex';
 import type { RenderEffects } from '../contracts/effects';
@@ -11,6 +13,7 @@ export class SceneEffects3D {
     private materials = new Set<Material>();
     private meteorNodes = new Map<string, Group>();
     private numberNodes = new Map<string, HTMLElement>();
+    private shotNodes = new Map<string,Group>();
     private flashNodes = new Map<string, Mesh>();
     private retreat = new Group();
     private ringKey = '';
@@ -19,8 +22,9 @@ export class SceneEffects3D {
     private pulseAt = 0;
     private pulseId = '';
     private pulse: Mesh;
-    private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    constructor(private labels: HTMLElement) {
+    private media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    private get reduced(){return this.media.matches;}
+    constructor(private labels: HTMLElement,private onImpact?:(event:VisualNumber,now:number)=>void) {
         this.root.add(this.retreat);
         this.pulse = new Mesh(this.geometry.ring, this.material('#f2dca0', 0));
         this.pulse.rotation.x = -Math.PI / 2;
@@ -54,6 +58,7 @@ export class SceneEffects3D {
             this.pulseAt = now;
         }
     }
+    actions(now:number){return this.timeline.actions(now);}
     tick(now: number, layout: GridLayout, camera: Camera, width: number, height: number, actor: (id: string) => Group | undefined) {
         const state = this.timeline.sample(now, this.reduced), active = new Set(state.meteors.map(e => e.id));
         this.root.userData.phase = state.meteors.some(e => e.fall < 1) ? 'falling' : state.meteors.length ? 'impact' : 'idle';
@@ -90,6 +95,21 @@ export class SceneEffects3D {
             impact.scale.setScalar(1 + Math.max(0, event.age - METEOR_FALL_MS) / 360);
             impact.material.opacity = Math.max(0, 1 - (event.age - METEOR_FALL_MS) / (METEOR_END_MS - METEOR_FALL_MS));
         }
+        const shots=this.reduced?[]:this.actions(now).filter(m=>m.kind==='shot'&&m.cell&&m.age>=35&&m.age<=m.hitAt-m.at);
+        const activeShots=new Set(shots.map(m=>m.id));
+        for(const [id,node] of this.shotNodes)if(!activeShots.has(id)){this.releaseNode(node);this.shotNodes.delete(id);}
+        for(const shot of shots){
+            let node=this.shotNodes.get(shot.id);const source=actor(shot.actorId);if(!source)continue;
+            if(!node&&this.shotNodes.size<32){
+                node=new Group();const shaft=new Mesh(this.geometry.flame,this.material('#bda57a'));shaft.scale.set(.08,.3,.08);
+                const tip=new Mesh(this.geometry.rock,this.material('#c4cbc1'));tip.scale.set(.1,.2,.1);tip.position.y=.22;node.add(shaft,tip);this.root.add(node);this.shotNodes.set(shot.id,node);
+                node.userData.origin=source.getWorldPosition(new Vector3()).add(new Vector3(0,.85,0));
+            }
+            if(!node)continue;
+            const end=hexToGround(shot.cell!,layout),target=new Vector3(end.x,.65,end.z),start=node.userData.origin as Vector3;
+            node.position.copy(start).lerp(target,projectileProgress(shot));
+            node.quaternion.setFromUnitVectors(new Vector3(0,1,0),target.sub(start).normalize());
+        }
         const numbers = new Set(state.numbers.map(e => e.id));
         for (const [id, node] of this.numberNodes)
             if (!numbers.has(id)) {
@@ -101,6 +121,7 @@ export class SceneEffects3D {
             if (!node) {
                 node = document.createElement('span');
                 node.className = 'render3d-combat-number';
+                this.onImpact?.(event,now);
                 node.dataset.event = event.id;
                 node.textContent = event.heal ? '+' + event.amount : event.amount === 0 ? '格挡' : '−' + event.amount;
                 node.style.color = event.heal ? '#a6e6a4' : '#fff0d1';

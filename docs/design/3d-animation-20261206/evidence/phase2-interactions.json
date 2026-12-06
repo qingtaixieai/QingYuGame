@@ -1,0 +1,31 @@
+{
+  "checks": [
+    "real shared chest open/close and second-opener rejection, observer receives same chest view state",
+    "actual gather public pose metadata, cancellation, natural completion awards once, missing tool fails without a task",
+    "real cloned claw NPC chooses and resolves attack through shared battle chain; actual events map to same melee clip"
+  ],
+  "errors": [],
+  "npcEvents": [
+    {
+      "id": 3477,
+      "kind": "mark",
+      "happenedAt": 1796551899264
+    },
+    {
+      "id": 3478,
+      "kind": "attack-trigger",
+      "happenedAt": 1796551910645
+    },
+    {
+      "id": 3479,
+      "kind": "attack",
+      "happenedAt": 1796551910645
+    },
+    {
+      "id": 3480,
+      "kind": "move",
+      "happenedAt": 1796551910645
+    }
+  ],
+  "physicalPhone": false
+}

@@ -16,3 +16,12 @@ test('reduced motion keeps impact feedback immediate; retreat uses original lift
  assert.ok(retreatPose(0,0,false,false).y<0);assert.equal(retreatPose(500,0,false,false).opacity,.25);assert.equal(retreatPose(500,0,true,false).opacity,0);assert.ok(retreatPose(500,0,true,false).y<0);
  assert.equal(retreatPose(0,0,true,true).opacity,0);
 });
+
+test('3D normal attacks queue motion and defer damage to actual contact without delaying settlement',()=>{
+ const t=new EffectsTimeline();t.feed({},0);const action={id:'a',actorId:'hero',kind:'melee',happenedAt:1000,cell:{q:1,r:0}},n={id:'n',cell:{q:1,r:0},targetId:'enemy',amount:3,heal:false,actionId:'a'};
+ t.feed({clock:1000,actions:[action],numbers:[n]},10);assert.equal(t.sample(100).numbers.length,0);assert.equal(t.sample(130).numbers.length,1);assert.equal(t.actions(100)[0].actorId,'hero');
+});
+test('late join does not replay already resolved action-linked numbers or meteors',()=>{
+ const t=new EffectsTimeline(),action={id:'a',actorId:'hero',kind:'cast',happenedAt:1000,meteorId:'m'},n={id:'n',cell:{q:1,r:0},amount:3,heal:false,actionId:'a',meteorId:'m'};
+ t.feed({clock:1100,actions:[action],meteors:[{id:'m',cell:{q:1,r:0}}],numbers:[n]},0);assert.equal(t.sample(800).numbers.length,0);assert.equal(t.sample(800).meteors.length,0);
+});

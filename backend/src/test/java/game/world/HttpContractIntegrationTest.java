@@ -30,6 +30,13 @@ class HttpContractIntegrationTest {
     @Autowired AccountService accounts;
     @Autowired WorldService world;
     @Autowired JdbcTemplate db;
+    @Autowired BattleService battles;
+    // Contract fixtures must not be attacked by leftovers from earlier integration classes.
+    @BeforeEach void isolateActors(){synchronized(world){
+        battles.reset();
+        db.update("update accounts set entered=false");
+        db.update("update characters set next_move=? where kind<>'player'",Long.MAX_VALUE);
+    }}
     @Value("${local.server.port}") int port;
     final HttpClient client=HttpClient.newHttpClient();
 
@@ -46,6 +53,7 @@ class HttpContractIntegrationTest {
         var camp=world.clientMap().tiles().stream().filter(tile->tile.place()!=null&&tile.place().name().equals(SceneLoggingCamp.NAME)).findFirst().orElseThrow();
         db.update("update accounts set q=?,r=? where id=?",camp.q(),camp.r(),first.id());
         world.enterScene(first.id(),world.map().version());
+        db.update("update characters set next_move=? where kind<>'player'",Long.MAX_VALUE);
         db.update("insert into inventories(character_id,item_code,quantity) values(?,'camp_venom',7)",first.id());
         assertEquals(401,get("/api/players",null).statusCode());
         var a=socketState(first.username());

@@ -2,18 +2,22 @@ import type {Group} from 'three';
 import type {RenderActor} from '../contracts/frame.ts';
 import type {Rig} from './ActorRig.ts';
 import {appearanceOf,equipmentVisual} from './appearance.ts';
+import {restoreHeld,activityPose,actionPose} from './ActionClips.ts';
+import {hexToGround} from '../picking/hex.ts';
+import type {MotionSample} from './MotionTimeline';
 type Point={x:number;z:number};
-type State={actor:RenderActor;model:Group;point:Point;lastMove:number;sampleAt:number;lifeAt:number;fromLife:string;yaw:number;targetYaw:number;weight:number;guard:number};
+type State={actor:RenderActor;model:Group;point:Point;lastMove:number;sampleAt:number;lifeAt:number;fromLife:string;yaw:number;targetYaw:number;weight:number;guard:number;reaction?:{at:number;kind:string}};
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 /** Baked rigid poses, fitted offline to the two real equipment grips; no runtime IK. */
 function arm(rig:Rig,side:string,angles:readonly number[]){rig.joints[side+'Shoulder'].rotation.set(angles[0],0,angles[1]);rig.joints[side+'Elbow'].rotation.x=angles[2];}
 export function stabilizeHeld(rig:Rig,a:RenderActor){
  if(rig.quadruped)return;const gear=appearanceOf(a),two=equipmentVisual(gear.mainHand,'mainHand').grip==='two'||equipmentVisual(gear.offHand,'offHand').grip==='two';
  for(const side of ['left','right'])if(two||side==='left'&&gear.offHand){
-  rig.joints[side+'Hand'].quaternion.copy(rig.joints.torso.quaternion).multiply(rig.joints[side+'Shoulder'].quaternion).multiply(rig.joints[side+'Elbow'].quaternion).invert();
+  rig.joints[side+'Hand'].quaternion.copy(rig.joints[side+'Shoulder'].quaternion).multiply(rig.joints[side+'Elbow'].quaternion).invert();
  }
 }
 export function restPose(rig:Rig,a:RenderActor){
+ restoreHeld(rig);
  for(const joint of Object.values(rig.joints))joint.rotation.set(0,0,0);
  rig.pose.rotation.set(0,0,0);rig.pose.position.set(0,0,0);
  if(rig.quadruped)return;
@@ -40,10 +44,13 @@ export class ActorAnimator{
   if(actor.life!==old.actor.life){old.lifeAt=now;old.fromLife=old.actor.life;}
   old.actor=actor;old.model=model;old.point=p;
  }
- sample(id:string,now:number,reduced:boolean){
+ react(id:string,kind:string,now:number){const state=this.states.get(id);if(state)state.reaction={at:now,kind};}
+ sample(id:string,now:number,reduced:boolean,motions:readonly MotionSample[]=[]){
   const s=this.states.get(id),rig=s?.model.userData.rig as Rig|undefined;if(!s||!rig)return;
   const dt=Math.max(0,Math.min(1000,now-s.sampleAt));s.sampleAt=now;
   const alive=s.actor.life==='alive',moving=alive&&!s.actor.aboard&&(!!s.actor.moving||now-s.lastMove<230);
+  const motion=motions.filter(m=>m.actorId===id).at(-1);
+  if(alive&&motion?.cell){const target=hexToGround(motion.cell,'local'),from=hexToGround(s.actor,'local');if(Math.hypot(target.x-from.x,target.z-from.z)>.01)s.targetYaw=Math.atan2(target.x-from.x,target.z-from.z);}
   s.weight+=(Number(moving)-s.weight)*Math.min(1,dt/90);
   const angle=Math.atan2(Math.sin(s.targetYaw-s.yaw),Math.cos(s.targetYaw-s.yaw));s.yaw+=angle*(reduced?1:Math.min(1,dt/100));
   s.guard+=(Number(!!s.actor.shieldRaised)-s.guard)*(reduced?1:Math.min(1,dt/120));
@@ -62,6 +69,7 @@ export class ActorAnimator{
    rig.pose.position.y=Math.abs(Math.sin(phase))*.018*w+Math.sin(now*.0018+seed)*.004*(1-w);
    rig.joints.head.rotation.y=Math.sin(now*.0005+seed)*.025*(1-w);
   }
+  if(alive){activityPose(rig,s.actor,now,reduced);if(motion)actionPose(rig,s.actor,motion,reduced);const reaction=s.reaction,age=reaction?now-reaction.at:1000;if(reaction&&age<220&&!reduced){const pulse=Math.sin(age/220*Math.PI);rig.joints.torso.rotation.z=(reaction.kind==='heal'?-.04:.12)*pulse;rig.joints.head.rotation.x+=.08*pulse;}}
   const down=s.actor.life==='down'||s.actor.life==='dead';
   const transition=reduced?1:clamp((now-s.lifeAt)/380);
   if(down){rig.pose.rotation.z=-Math.PI/2*transition;rig.pose.position.y=.43*transition;}

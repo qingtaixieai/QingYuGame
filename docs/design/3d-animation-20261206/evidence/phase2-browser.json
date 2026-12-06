@@ -1,0 +1,40 @@
+{
+  "checks": [
+    "natural exploration 3-second chant becomes READY; observer receives public chant metadata without private slots",
+    "exploration meteor enters battle through existing hostility path, exact victim damage is shown after landing",
+    "actual battle chant charges 2 AP and naturally completes on next own turn without direct ready fixture",
+    "same live Three scene remains during battle at desktop and landscape sizes",
+    "invalid action still rejects without an extra animation success event"
+  ],
+  "errors": [],
+  "physicalPhone": false,
+  "requestToImpactMs": 884.2000000029802,
+  "presentationImpactDelayMs": 773.7999999970198,
+  "frames": [
+    {
+      "age": 3.299999994040263
+    },
+    {
+      "age": 111.59999999403954
+    },
+    {
+      "age": 211.59999999403954
+    },
+    {
+      "age": 311.59999999403954
+    },
+    {
+      "age": 411.59999999403954
+    },
+    {
+      "age": 544.8999999940388
+    },
+    {
+      "age": 644.9999999940392
+    },
+    {
+      "age": 753.2999999940403
+    }
+  ],
+  "fixture": "dedicated UI clone only; natural preparation, real attacks and turn APIs"
+}

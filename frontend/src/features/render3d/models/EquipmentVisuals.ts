@@ -56,6 +56,7 @@ export function equipRig(lib:ModelLibrary,rig:Rig,actor:RenderActor){
   const model=weaponModel(lib,gear.mainHand),visual=equipmentVisual(gear.mainHand,'mainHand');model.name='equipment:mainHand';
   if(visual.family==='bow'){model.position.set(0,-.4,.04);rig.joints.leftHand.add(model);}
   else{model.position.set(0,-.10,.04);if(visual.grip==='two'){model.rotation.z=.715;model.position.set(Math.sin(.715)*.1,-Math.cos(.715)*.1,0);}rig.joints.rightHand.add(model);}
+  model.userData.homeMount=model.parent!.name;model.userData.homePosition=model.position.toArray();model.userData.homeQuaternion=model.quaternion.toArray();
  }
  if(gear.offHand){const model=shieldModel(lib,gear.offHand);model.name='equipment:offHand';if(equipmentVisual(gear.offHand,'offHand').grip==='two')model.position.x=.14;rig.joints.leftHand.add(model);}
  if(gear.body){

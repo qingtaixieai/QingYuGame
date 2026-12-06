@@ -77,7 +77,7 @@ export type DrawSceneActivity=(layer:Container)=>((now:number)=>boolean)|undefin
 export function SceneCanvas(props:Parameters<typeof PixiSceneCanvas>[0]&{renderFrame?:RenderFrame;onRenderReady?:(renderer:Renderer3D|null)=>void;onRenderZoom?:(zoom:number)=>void}){
  if(!is3D())return <PixiSceneCanvas {...props}/>;
  if(!props.renderFrame)return <div className={props.className} role="alert">此场景尚未接入3D视图，请使用2D兼容入口。</div>;
- const frame={...props.renderFrame,ranges:props.selection?.cells??props.renderFrame.ranges,interactions:props.selectionMode==='inspect'?props.renderFrame.interactions:[],effects:{meteors:props.meteors,numbers:props.numbers,exitRing:props.exitRing,ringClosing:props.ringClosing,entryPulse:props.entryPulse}};
+ const frame={...props.renderFrame,ranges:props.selection?.cells??props.renderFrame.ranges,interactions:props.selectionMode==='inspect'?props.renderFrame.interactions:[],effects:{actions:props.renderFrame.motion?.actions,clock:props.renderFrame.clock,meteors:props.meteors,numbers:props.numbers?.map(n=>({...n,actionId:props.renderFrame?.motion?.impacts[n.id]})),exitRing:props.exitRing,ringClosing:props.ringClosing,entryPulse:props.entryPulse}};
  return <Suspense fallback={<div className={props.className} role="status">正在加载3D场景…</div>}>
   <SceneSurface3D host={props.host} frame={frame} view={{...props.camera,span:24*36}} className={props.className} label={props.label} onReady={props.onRenderReady} onZoom={props.onRenderZoom}
    canHover={props.selection?.contains??props.canSelect} onHover={props.onHover} onCancel={props.selection?.onCancel??props.onCancelSelection} onSelect={(h,id)=>{

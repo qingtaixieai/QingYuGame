@@ -176,13 +176,21 @@ export class ModelLibrary {
                 this.part(g, '#cbb68b', [.2, .18, .2], [.3, .77, 0], 'cylinder');
             }
         }
+        else if (kind === 'chest' || kind === 'cache' || kind === 'supply') {
+            this.part(g,'#856342',[.68,.38,.46],[0,.22,0]);
+            const hinge=new Group();hinge.name='hinge';hinge.position.set(0,.41,-.23);g.add(hinge);
+            this.part(hinge,'#a38654',[.72,.13,.49],[0,.04,.23]);
+            for(const x of [-.24,.24])this.part(hinge,'#c4b57b',[.045,.14,.5],[x,.04,.23]);
+            this.part(g,'#d7bf78',[.09,.12,.04],[0,.32,.25]);
+        }
         else if (kind === 'doorway' || kind === 'doorway-closed') {
             for (const x of [-.45, .45])
                 this.part(g, '#8b6943', [.1, 1.4, .13], [x, .7, 0]);
             this.part(g, '#9c7a50', [1.06, .14, .18], [0, 1.36, 0]);
             this.part(g, '#beaa79', [1.08, .06, .46], [0, .04, 0]);
-            if (kind === 'doorway-closed')
-                this.part(g, '#9c7850', [.79, 1.23, .08], [0, .65, 0]);
+            const hinge=new Group();hinge.name='hinge';hinge.position.set(-.4,0,0);g.add(hinge);
+            this.part(hinge,'#9c7850',[.79,1.23,.08],[.4,.65,0]);
+            hinge.userData.axis='y';hinge.rotation.y=kind==='doorway'?-1.15:0;
         }
         else if (kind === 'rug' || kind === 'plaza-inlay') {
             this.part(g, kind === 'rug' ? '#a78360' : '#d4c49b', [1.55, .018, 1.35], [0, .013, 0]);

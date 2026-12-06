@@ -5,7 +5,7 @@ export type LootContainer=Hex&{id:string;kind:'corpse'|'chest'|'pile';name:strin
 export type Tile=Hex&{terrain:string;road:boolean;place:null|{name:string;type:string;description:string}};
 export type World={version:string;seed:number;name:string;radius:number;spawn:Hex;tiles:Tile[]};
 export type Account=Hex&{id:string;username:string;approved:boolean;admin:boolean;color:string};
-export type Player=Hex&{appearance?:PublicAppearance;id:string;username:string;color:string;online:boolean;moving:boolean;inBattle:boolean;kind:string;species:string|null;life:string;hp:number;maxHp:number};
+export type Player=Hex&{activity?:string;appearance?:PublicAppearance;id:string;username:string;color:string;online:boolean;moving:boolean;inBattle:boolean;kind:string;species:string|null;life:string;hp:number;maxHp:number};
 export type Item={available?:number;reserved?:number;category?:string;subtype?:string;code:string;name:string;quantity:number;description:string;kind:string;shape:string;min_range:number;max_range:number;attack_cost:number;damage:number;move_rule:string;hand_usage:string;passive_armor:number;guard_reduction:number;guard_min_damage:number;grants_attack:boolean;use_action?:string|null;target_mode?:'self'|'character'|null;use_range?:number|null;heal_amount?:number|null};
 export type Weapon={code:string;name:string;shape:string;minRange:number;maxRange:number;cost:number;damage:number;moveRule:string};
 export type Character=Hex&{id:string;kind:string;species:string|null;name:string;life:'alive'|'down'|'soul'|'dead';hp:number;maxHp:number;downHp:number;maxDownHp:number;strength:number;agility:number;constitution:number;intellect:number;perception:number;willpower:number;weapon:string|null;offhand:string|null;body:string|null;bindQ:number;bindR:number;deathQ:number|null;deathR:number|null;timerKind:string|null;timerEnd:number;protectedUntil:number};
@@ -34,7 +34,7 @@ export type State={
   character:Character;players:Player[];resources:ResourceNode[];actions:WorldAction[];
   emotes?:Emote[];battles?:BattleSummary[];inventory?:Item[];ferry?:FerryState|null;
   loot?:LootContainer[];sceneLoot?:LootContainer[];carriedCorpses?:LootContainer[];
-  sceneEffects?:SceneEffect[];fireballPreparation?:string;blockedEdges?:BlockedEdge[];
+  visualActions?:VisualAction[];sceneEffects?:SceneEffect[];fireballPreparation?:string;blockedEdges?:BlockedEdge[];
   production?:import('./production').ProductionState|null;
   actionResults?:ActionResult[];chestViews?:Record<string,ChestView>;chestRestocks?:Record<string,number>;
   sceneObjects?:import('./production').SceneObject[];sceneDoors?:import('./scene').SceneDoor[];
@@ -43,4 +43,5 @@ export type State={
 };
 export type BattleEdge=Hex&{cell?:Hex|null;direction:number;name:string;walkable:boolean;battleId:string|null;destination:string};
 export type FerryState=Hex&{wood:number;stone:number;woodNeeded:number;stoneNeeded:number;built:boolean;phase:'mainland'|'outbound'|'island'|'inbound';nextAt:number;dwellMs:number;travelMs:number;mainlandPort:Hex;islandLanding:Hex;route:Hex[];passengerIds:string[]};
-export type SceneEffect=Hex&{id:string;sceneId:string;kind:string;happenedAt:number};
+export type VisualAction={actor:string;kind:string;sceneId:string|null;worldQ:number;worldR:number;q:number|null;r:number|null;startedAt:number;dueAt:number;code:string|null};
+export type SceneEffect=Hex&{id:string;sceneId:string;kind:string;happenedAt:number;actorId?:string;weapon?:string|null;hits?:{targetId:string;q:number;r:number;amount:number}[]};

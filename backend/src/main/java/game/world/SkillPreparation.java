@@ -20,6 +20,12 @@ final class SkillPreparation {
             actor,FIREBALL).stream().findFirst().orElse(State.NONE);
     }
 
+    java.util.Map<UUID,String> visibleStates(long now){
+        var states=new java.util.HashMap<UUID,String>();
+        db.query("select character_id,ready,ready_at from skill_preparations where skill_code=?",rs->{Long due=rs.getObject("ready_at",Long.class);states.put(rs.getObject("character_id",UUID.class),rs.getBoolean("ready")||due!=null&&due<=now?"ready":"chant");},FIREBALL);
+        return states;
+    }
+
     void begin(UUID actor,UUID encounter,Long dueAt){
         if(db.update("insert into skill_preparations(character_id,skill_code,encounter_id,ready_at) values(?,?,?,?) on conflict do nothing",
             actor,FIREBALL,encounter,dueAt)!=1)throw AccountService.bad("火球术已经在准备中");
